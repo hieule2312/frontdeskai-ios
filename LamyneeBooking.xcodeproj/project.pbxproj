@@ -1,0 +1,400 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		131890DF6C7EB81A97416FA2 /* Customer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0FF38D4F2DA8176A46762E11 /* Customer.swift */; };
+		22D9A2640FCE342EDB6E735E /* Message.swift in Sources */ = {isa = PBXBuildFile; fileRef = D0DBFC15138B1A5C3081AEE8 /* Message.swift */; };
+		474BC9598D65BEE34F20A546 /* Supabase in Frameworks */ = {isa = PBXBuildFile; productRef = 6A2F7A7DB875D81DEA5816DC /* Supabase */; };
+		491C6308BB81C7336E92E3FC /* AuthViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3BE902C7621238FD5AF8232B /* AuthViewModel.swift */; };
+		855EF71E9810C13E7FDB8FEB /* SalonSelectorView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4E3884A822B23BD99BE9E199 /* SalonSelectorView.swift */; };
+		A9493C794203987A71D94A99 /* LoginView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4737E131A24216A843DA4FDA /* LoginView.swift */; };
+		BF15DCBFC7676454F36255F9 /* LamyneeBookingApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1C02757DDCC459FD1C3C6D4D /* LamyneeBookingApp.swift */; };
+		CFF6C44280A9B87FA598AC9D /* Salon.swift in Sources */ = {isa = PBXBuildFile; fileRef = D789AA1922254216ABF3DEB1 /* Salon.swift */; };
+		D229247794544E34CDFEB168 /* SupabaseService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 06C63CC6D6B0B53DB4877D68 /* SupabaseService.swift */; };
+		F2BD84BAAC86CEFC60E03947 /* MainTabView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D553BDD9C822AA20F0E4A458 /* MainTabView.swift */; };
+		F8D01AD6019CDF0E1B9B7259 /* Appointment.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3ABAF090CB138775E0662498 /* Appointment.swift */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXFileReference section */
+		06C63CC6D6B0B53DB4877D68 /* SupabaseService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SupabaseService.swift; sourceTree = "<group>"; };
+		0FF38D4F2DA8176A46762E11 /* Customer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Customer.swift; sourceTree = "<group>"; };
+		1C02757DDCC459FD1C3C6D4D /* LamyneeBookingApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LamyneeBookingApp.swift; sourceTree = "<group>"; };
+		3ABAF090CB138775E0662498 /* Appointment.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Appointment.swift; sourceTree = "<group>"; };
+		3BE902C7621238FD5AF8232B /* AuthViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AuthViewModel.swift; sourceTree = "<group>"; };
+		4737E131A24216A843DA4FDA /* LoginView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LoginView.swift; sourceTree = "<group>"; };
+		4E3884A822B23BD99BE9E199 /* SalonSelectorView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SalonSelectorView.swift; sourceTree = "<group>"; };
+		D0DBFC15138B1A5C3081AEE8 /* Message.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Message.swift; sourceTree = "<group>"; };
+		D553BDD9C822AA20F0E4A458 /* MainTabView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MainTabView.swift; sourceTree = "<group>"; };
+		D789AA1922254216ABF3DEB1 /* Salon.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Salon.swift; sourceTree = "<group>"; };
+		FC45CD5A9B035998FB2AB33B /* LamyneeBooking.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = LamyneeBooking.app; sourceTree = BUILT_PRODUCTS_DIR; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		1DC63A960063740FA6D76B51 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				474BC9598D65BEE34F20A546 /* Supabase in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		1946444DAF36CF6BF1271BA6 /* Auth */ = {
+			isa = PBXGroup;
+			children = (
+				4737E131A24216A843DA4FDA /* LoginView.swift */,
+				4E3884A822B23BD99BE9E199 /* SalonSelectorView.swift */,
+			);
+			path = Auth;
+			sourceTree = "<group>";
+		};
+		1AC36A4CC0BD2729403E602F /* Services */ = {
+			isa = PBXGroup;
+			children = (
+				06C63CC6D6B0B53DB4877D68 /* SupabaseService.swift */,
+			);
+			path = Services;
+			sourceTree = "<group>";
+		};
+		243D9A8AB2705C6610462C66 /* Models */ = {
+			isa = PBXGroup;
+			children = (
+				3ABAF090CB138775E0662498 /* Appointment.swift */,
+				0FF38D4F2DA8176A46762E11 /* Customer.swift */,
+				D0DBFC15138B1A5C3081AEE8 /* Message.swift */,
+				D789AA1922254216ABF3DEB1 /* Salon.swift */,
+			);
+			path = Models;
+			sourceTree = "<group>";
+		};
+		5CBA1A2C5FD05696B33E6E9A = {
+			isa = PBXGroup;
+			children = (
+				7F3FE907978A1126CF6413C8 /* LamyneeBooking */,
+				CF5A7AA51140CB12D194376E /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		6D3132E089BFFD1CEA28891F /* ViewModels */ = {
+			isa = PBXGroup;
+			children = (
+				3BE902C7621238FD5AF8232B /* AuthViewModel.swift */,
+			);
+			path = ViewModels;
+			sourceTree = "<group>";
+		};
+		7F3FE907978A1126CF6413C8 /* LamyneeBooking */ = {
+			isa = PBXGroup;
+			children = (
+				1C02757DDCC459FD1C3C6D4D /* LamyneeBookingApp.swift */,
+				243D9A8AB2705C6610462C66 /* Models */,
+				1AC36A4CC0BD2729403E602F /* Services */,
+				6D3132E089BFFD1CEA28891F /* ViewModels */,
+				CAC5313094ECC8E1B4C2C0E7 /* Views */,
+			);
+			path = LamyneeBooking;
+			sourceTree = "<group>";
+		};
+		CAC5313094ECC8E1B4C2C0E7 /* Views */ = {
+			isa = PBXGroup;
+			children = (
+				D553BDD9C822AA20F0E4A458 /* MainTabView.swift */,
+				1946444DAF36CF6BF1271BA6 /* Auth */,
+			);
+			path = Views;
+			sourceTree = "<group>";
+		};
+		CF5A7AA51140CB12D194376E /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				FC45CD5A9B035998FB2AB33B /* LamyneeBooking.app */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		3E7659A73D8920C18A825169 /* LamyneeBooking */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 4822E4A31D1DF3AC27CA9B5C /* Build configuration list for PBXNativeTarget "LamyneeBooking" */;
+			buildPhases = (
+				2299EF78E79815FB57805A49 /* Sources */,
+				1DC63A960063740FA6D76B51 /* Frameworks */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = LamyneeBooking;
+			packageProductDependencies = (
+				6A2F7A7DB875D81DEA5816DC /* Supabase */,
+			);
+			productName = LamyneeBooking;
+			productReference = FC45CD5A9B035998FB2AB33B /* LamyneeBooking.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		30D52B3CAB355E7576F89EB6 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = YES;
+				LastUpgradeCheck = 1430;
+				TargetAttributes = {
+				};
+			};
+			buildConfigurationList = 023F005826D401052AE77D76 /* Build configuration list for PBXProject "LamyneeBooking" */;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				Base,
+				en,
+			);
+			mainGroup = 5CBA1A2C5FD05696B33E6E9A;
+			minimizedProjectReferenceProxies = 1;
+			packageReferences = (
+				273B18586DE951EF2FBDDEAF /* XCRemoteSwiftPackageReference "supabase-swift" */,
+			);
+			preferredProjectObjectVersion = 77;
+			productRefGroup = CF5A7AA51140CB12D194376E /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				3E7659A73D8920C18A825169 /* LamyneeBooking */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXSourcesBuildPhase section */
+		2299EF78E79815FB57805A49 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				F8D01AD6019CDF0E1B9B7259 /* Appointment.swift in Sources */,
+				491C6308BB81C7336E92E3FC /* AuthViewModel.swift in Sources */,
+				131890DF6C7EB81A97416FA2 /* Customer.swift in Sources */,
+				BF15DCBFC7676454F36255F9 /* LamyneeBookingApp.swift in Sources */,
+				A9493C794203987A71D94A99 /* LoginView.swift in Sources */,
+				F2BD84BAAC86CEFC60E03947 /* MainTabView.swift in Sources */,
+				22D9A2640FCE342EDB6E735E /* Message.swift in Sources */,
+				CFF6C44280A9B87FA598AC9D /* Salon.swift in Sources */,
+				855EF71E9810C13E7FDB8FEB /* SalonSelectorView.swift in Sources */,
+				D229247794544E34CDFEB168 /* SupabaseService.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin XCBuildConfiguration section */
+		2B3CBFE9DB35C24F38786305 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_SupabaseAnonKey = sb_publishable_ACJWlzQHlZjBrEguHvfOxg_3BJgxAaH;
+				INFOPLIST_KEY_SupabaseURL = "http://127.0.0.1:54321";
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations = UIInterfaceOrientationPortrait;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.lamynee.LamyneeBooking;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		8F9723E51A668B38105AACCA /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Release;
+		};
+		CE1455DECBE568C87D119C0B /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_SupabaseAnonKey = sb_publishable_ACJWlzQHlZjBrEguHvfOxg_3BJgxAaH;
+				INFOPLIST_KEY_SupabaseURL = "http://127.0.0.1:54321";
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations = UIInterfaceOrientationPortrait;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.lamynee.LamyneeBooking;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+		E6EC01C07BCEC031DFE2AC59 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"$(inherited)",
+					"DEBUG=1",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Debug;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		023F005826D401052AE77D76 /* Build configuration list for PBXProject "LamyneeBooking" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				E6EC01C07BCEC031DFE2AC59 /* Debug */,
+				8F9723E51A668B38105AACCA /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		4822E4A31D1DF3AC27CA9B5C /* Build configuration list for PBXNativeTarget "LamyneeBooking" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				2B3CBFE9DB35C24F38786305 /* Debug */,
+				CE1455DECBE568C87D119C0B /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+/* End XCConfigurationList section */
+
+/* Begin XCRemoteSwiftPackageReference section */
+		273B18586DE951EF2FBDDEAF /* XCRemoteSwiftPackageReference "supabase-swift" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/supabase-community/supabase-swift.git";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 2.22.0;
+			};
+		};
+/* End XCRemoteSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		6A2F7A7DB875D81DEA5816DC /* Supabase */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 273B18586DE951EF2FBDDEAF /* XCRemoteSwiftPackageReference "supabase-swift" */;
+			productName = Supabase;
+		};
+/* End XCSwiftPackageProductDependency section */
+	};
+	rootObject = 30D52B3CAB355E7576F89EB6 /* Project object */;
+}
