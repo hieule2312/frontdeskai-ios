@@ -34,8 +34,8 @@ class AuthViewModel: ObservableObject {
             isLoading = true
             authError = nil
             do {
-                let response = try await supabase.signInWithApple(idToken: idToken, accessToken: accessToken)
-                let user = response.user
+                let session = try await supabase.signInWithApple(idToken: idToken, accessToken: accessToken)
+                let user = session.user
                 await loadSalonContext(userId: user.id, email: user.email ?? "")
             } catch {
                 print("Apple login failure: \(error.localizedDescription)")
@@ -45,18 +45,33 @@ class AuthViewModel: ObservableObject {
         }
     }
     
-    /// Processes native Google login session exchange
-    func handleGoogleSignIn(idToken: String, accessToken: String?) {
+    /// Processes browser-based Google OAuth redirect login
+    func handleGoogleSignIn() {
         Task {
             isLoading = true
             authError = nil
             do {
-                let response = try await supabase.signInWithGoogle(idToken: idToken, accessToken: accessToken)
-                let user = response.user
-                await loadSalonContext(userId: user.id, email: user.email ?? "")
+                try await supabase.signInWithGoogle()
             } catch {
                 print("Google login failure: \(error.localizedDescription)")
-                authError = "Google Sign-In failed. Please try again."
+                authError = "Google Sign-In failed: \(error.localizedDescription)"
+                isLoading = false
+            }
+        }
+    }
+    
+    /// Processes local email/password Sign-in for local developer bypass
+    func handleEmailSignIn(email: String, password: String) {
+        Task {
+            isLoading = true
+            authError = nil
+            do {
+                let session = try await supabase.signInWithEmail(email: email, password: password)
+                let user = session.user
+                await loadSalonContext(userId: user.id, email: user.email ?? "")
+            } catch {
+                print("Email login failure: \(error.localizedDescription)")
+                authError = "Login failed: \(error.localizedDescription)"
                 isLoading = false
             }
         }

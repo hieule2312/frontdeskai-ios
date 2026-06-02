@@ -44,3 +44,7 @@ xcuserdata/
 *.lock
 .env
 .env.*
+
+# Local cache/dependencies
+dependencies/
+

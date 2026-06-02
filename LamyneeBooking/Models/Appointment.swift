@@ -17,6 +17,7 @@ struct Appointment: Identifiable, Codable, Equatable {
     let customerName: String?
     let customerPhone: String?
     let services: [String]? // Custom decoder extracts this from appointment_services
+    let serviceIds: [UUID]?
     
     enum CodingKeys: String, CodingKey {
         case id
@@ -34,6 +35,24 @@ struct Appointment: Identifiable, Codable, Equatable {
         // Aliased nested decoding keys
         case customer = "customers"
         case appointmentServices = "appointment_services"
+    }
+    
+    init(id: UUID, salonId: UUID, customerId: UUID, employeeId: UUID?, startTime: Date, endTime: Date, status: AppointmentStatus, totalPrice: Double?, createdAt: Date, reminderSentAt: Date?, bookingSource: BookingSource?, customerName: String? = nil, customerPhone: String? = nil, services: [String]? = nil, serviceIds: [UUID]? = nil) {
+        self.id = id
+        self.salonId = salonId
+        self.customerId = customerId
+        self.employeeId = employeeId
+        self.startTime = startTime
+        self.endTime = endTime
+        self.status = status
+        self.totalPrice = totalPrice
+        self.createdAt = createdAt
+        self.reminderSentAt = reminderSentAt
+        self.bookingSource = bookingSource
+        self.customerName = customerName
+        self.customerPhone = customerPhone
+        self.services = services
+        self.serviceIds = serviceIds
     }
     
     init(from decoder: Decoder) throws {
@@ -59,11 +78,13 @@ struct Appointment: Identifiable, Codable, Equatable {
             customerPhone = nil
         }
         
-        // Decode list of service names
+        // Decode list of service names and ids
         if let servicesList = try? container.decode([NestedAppointmentService].self, forKey: .appointmentServices) {
             services = servicesList.compactMap { $0.service?.name }
+            serviceIds = servicesList.compactMap { $0.serviceId }
         } else {
             services = nil
+            serviceIds = nil
         }
     }
     
@@ -119,9 +140,11 @@ private struct NestedCustomer: Codable {
 }
 
 private struct NestedAppointmentService: Codable {
+    let serviceId: UUID?
     let service: NestedService?
     
     enum CodingKeys: String, CodingKey {
+        case serviceId = "service_id"
         case service = "services"
     }
 }

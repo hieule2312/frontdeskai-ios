@@ -3,6 +3,9 @@ import AuthenticationServices
 
 struct LoginView: View {
     @EnvironmentObject var authViewModel: AuthViewModel
+    @State private var email = ""
+    @State private var password = ""
+    @State private var showBypass = false
     
     var body: some View {
         ZStack {
@@ -106,8 +109,7 @@ struct LoginView: View {
                     
                     // Custom Google Sign-In Button
                     Button {
-                        // Mock Google trigger - would invoke GIDSignIn.sharedInstance.signIn
-                        authViewModel.handleGoogleSignIn(idToken: "mock-google-id-token", accessToken: "mock-google-access-token")
+                        authViewModel.handleGoogleSignIn()
                     } label: {
                         HStack(spacing: 12) {
                             Image(systemName: "g.circle.fill") // Placeholder for Google Icon
@@ -125,6 +127,71 @@ struct LoginView: View {
                                 .stroke(Color(hex: "E2E8F0"), lineWidth: 1)
                         )
                     }
+                    
+                    // Local Developer Bypass Panel
+                    VStack(spacing: 12) {
+                        Button {
+                            withAnimation(.spring(response: 0.35, dampingFraction: 0.8)) {
+                                showBypass.toggle()
+                            }
+                        } label: {
+                            HStack {
+                                Image(systemName: "ladybug.fill")
+                                    .foregroundColor(.orange)
+                                Text(showBypass ? "Hide Local Developer Bypass" : "Show Local Developer Bypass")
+                                    .font(.system(size: 13, weight: .semibold))
+                                    .foregroundColor(Color(hex: "64748B"))
+                                Spacer()
+                                Image(systemName: "chevron.right")
+                                    .font(.system(size: 12, weight: .bold))
+                                    .foregroundColor(Color(hex: "94A3B8"))
+                                    .rotationEffect(.degrees(showBypass ? 90 : 0))
+                            }
+                            .padding(.vertical, 8)
+                            .padding(.horizontal, 4)
+                        }
+                        
+                        if showBypass {
+                            VStack(spacing: 12) {
+                                TextField("Developer Email", text: $email)
+                                    .keyboardType(.emailAddress)
+                                    .autocapitalization(.none)
+                                    .disableAutocorrection(true)
+                                    .padding()
+                                    .background(Color(hex: "F8FAFC"))
+                                    .cornerRadius(12)
+                                    .overlay(
+                                        RoundedRectangle(cornerRadius: 12)
+                                            .stroke(Color(hex: "E2E8F0"), lineWidth: 1)
+                                    )
+                                
+                                SecureField("Password", text: $password)
+                                    .padding()
+                                    .background(Color(hex: "F8FAFC"))
+                                    .cornerRadius(12)
+                                    .overlay(
+                                        RoundedRectangle(cornerRadius: 12)
+                                            .stroke(Color(hex: "E2E8F0"), lineWidth: 1)
+                                    )
+                                
+                                Button {
+                                    authViewModel.handleEmailSignIn(email: email, password: password)
+                                } label: {
+                                    Text("Sign In with Email")
+                                        .font(.system(size: 15, weight: .bold))
+                                        .foregroundColor(.white)
+                                        .frame(maxWidth: .infinity)
+                                        .frame(height: 48)
+                                        .background(Color(hex: "D18A90"))
+                                        .cornerRadius(12)
+                                }
+                                .disabled(email.isEmpty || password.isEmpty)
+                                .opacity(email.isEmpty || password.isEmpty ? 0.6 : 1.0)
+                            }
+                            .transition(.opacity.combined(with: .move(edge: .top)))
+                        }
+                    }
+                    .padding(.top, 6)
                 }
                 .padding(28)
                 .background(Color.white)

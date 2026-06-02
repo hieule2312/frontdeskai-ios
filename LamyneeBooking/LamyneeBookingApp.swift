@@ -36,5 +36,16 @@ struct ContentView: View {
         .onAppear {
             authViewModel.checkActiveSession()
         }
+        .onOpenURL { url in
+            Task {
+                do {
+                    // Automatically parses deep link code and fetches session details from URL redirection
+                    _ = try await SupabaseService.shared.client.auth.handle(url)
+                    authViewModel.checkActiveSession()
+                } catch {
+                    print("Failed handling OAuth deep link callback: \(error)")
+                }
+            }
+        }
     }
 }

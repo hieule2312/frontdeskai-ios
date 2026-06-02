@@ -16,7 +16,19 @@ targets:
       # Custom Info.plist values for Supabase configurations
       INFOPLIST_KEY_SupabaseURL: "http://127.0.0.1:54321"
       INFOPLIST_KEY_SupabaseAnonKey: "sb_publishable_ACJWlzQHlZjBrEguHvfOxg_3BJgxAaH"
+      INFOPLIST_KEY_NextAPIURL: "http://127.0.0.1:3001"
+      
+      # App Transport Security exception for local HTTP connections
+      INFOPLIST_KEY_NSAppTransportSecurity:
+        NSAllowsArbitraryLoads: true
+        
       PRODUCT_BUNDLE_IDENTIFIER: com.lamynee.LamyneeBooking
+      
+      # URL Types registration for deep-linking OAuth redirects
+      INFOPLIST_KEY_CFBundleURLTypes:
+        - CFBundleURLSchemes:
+            - com.lamynee.LamyneeBooking
+          CFBundleURLName: "com.lamynee.LamyneeBooking"
     dependencies:
       - package: supabase-swift
         product: Supabase

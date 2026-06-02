@@ -1,4 +1,5 @@
 import SwiftUI
+import UIKit
 
 struct MainTabView: View {
     @EnvironmentObject var authViewModel: AuthViewModel
@@ -26,18 +27,22 @@ struct MainTabView: View {
     var body: some View {
         TabView(selection: $selectedTab) {
             // Tab 1: Calendar Scheduling Dashboard
-            DashboardView()
-                .tabItem {
-                    Label("Calendar", systemImage: "calendar")
-                }
-                .tag(0)
+            NavigationView {
+                DashboardView()
+            }
+            .tabItem {
+                Label("Calendar", systemImage: "calendar")
+            }
+            .tag(0)
             
             // Tab 2: WhatsApp Live Chat Inbox
-            ConversationListView()
-                .tabItem {
-                    Label("Inbox", systemImage: "bubble.left.and.bubble.right.fill")
-                }
-                .tag(1)
+            NavigationView {
+                ConversationListView()
+            }
+            .tabItem {
+                Label("Inbox", systemImage: "bubble.left.and.bubble.right.fill")
+            }
+            .tag(1)
             
             // Tab 3: Settings & Salon profile
             SettingsView()
@@ -50,44 +55,9 @@ struct MainTabView: View {
     }
 }
 
-// Temporary placeholder views to prevent compiler errors
-struct DashboardView: View {
-    var body: some View {
-        NavigationView {
-            ZStack {
-                Color(hex: "F7F3F0").ignoresSafeArea()
-                VStack {
-                    Text("Calendar Agenda")
-                        .font(.title2.bold())
-                        .foregroundColor(Color(hex: "1E293B"))
-                    Text("Phase 3 Implementation Target")
-                        .font(.subheadline)
-                        .foregroundColor(Color(hex: "64748B"))
-                }
-            }
-            .navigationTitle("Agenda")
-        }
-    }
-}
 
-struct ConversationListView: View {
-    var body: some View {
-        NavigationView {
-            ZStack {
-                Color(hex: "F7F3F0").ignoresSafeArea()
-                VStack {
-                    Text("WhatsApp Live Chat")
-                        .font(.title2.bold())
-                        .foregroundColor(Color(hex: "1E293B"))
-                    Text("Phase 2 Implementation Target")
-                        .font(.subheadline)
-                        .foregroundColor(Color(hex: "64748B"))
-                }
-            }
-            .navigationTitle("Conversations")
-        }
-    }
-}
+
+
 
 struct SettingsView: View {
     @EnvironmentObject var authViewModel: AuthViewModel

@@ -49,14 +49,20 @@ class SupabaseService: ObservableObject {
         )
     }
     
-    /// Native Google Login token exchange with Supabase
-    func signInWithGoogle(idToken: String, accessToken: String?) async throws -> Session {
-        return try await client.auth.signInWithIdToken(
-            credentials: .init(
-                provider: .google,
-                idToken: idToken,
-                accessToken: accessToken
-            )
+    /// Native Google Login OAuth flow with web redirection callback
+    func signInWithGoogle() async throws {
+        // Trigger secure browser-based OAuth session redirects
+        try await client.auth.signInWithOAuth(
+            provider: .google,
+            redirectTo: URL(string: "com.lamynee.LamyneeBooking://login-callback")!
+        )
+    }
+    
+    /// Email and password Sign-in for local developer bypass
+    func signInWithEmail(email: String, password: String) async throws -> Session {
+        return try await client.auth.signIn(
+            email: email,
+            password: password
         )
     }
     
