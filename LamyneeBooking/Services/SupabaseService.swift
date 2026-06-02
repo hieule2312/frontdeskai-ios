@@ -38,7 +38,7 @@ class SupabaseService: ObservableObject {
     }
     
     /// native Apple Login token exchange with Supabase
-    func signInWithApple(idToken: String, accessToken: String?) async throws -> AuthResponse {
+    func signInWithApple(idToken: String, accessToken: String?) async throws -> Session {
         // Exchange Apple credentials via OIDC Identity Provider
         return try await client.auth.signInWithIdToken(
             credentials: .init(
@@ -50,7 +50,7 @@ class SupabaseService: ObservableObject {
     }
     
     /// Native Google Login token exchange with Supabase
-    func signInWithGoogle(idToken: String, accessToken: String?) async throws -> AuthResponse {
+    func signInWithGoogle(idToken: String, accessToken: String?) async throws -> Session {
         return try await client.auth.signInWithIdToken(
             credentials: .init(
                 provider: .google,
@@ -74,7 +74,7 @@ class SupabaseService: ObservableObject {
         let employees: [EmployeeRecord] = try await client
             .from("employees")
             .select("role, salon_id")
-            .eq("user_id", userId.uuidString)
+            .eq("user_id", value: userId.uuidString)
             .execute()
             .value
         
@@ -86,7 +86,7 @@ class SupabaseService: ObservableObject {
         let fallbackEmployees: [EmployeeRecord] = try await client
             .from("employees")
             .select("role, salon_id")
-            .eq("email", email)
+            .eq("email", value: email)
             .execute()
             .value
             
@@ -111,7 +111,7 @@ class SupabaseService: ObservableObject {
         return try await client
             .from("salons")
             .select()
-            .eq("id", id.uuidString)
+            .eq("id", value: id.uuidString)
             .single()
             .execute()
             .value
