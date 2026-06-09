@@ -1,0 +1,16 @@
+// Debug configuration for Lamynee Booking iOS App
+#include "Shared.xcconfig"
+
+// Debug-specific settings
+SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG
+SWIFT_OPTIMIZATION_LEVEL = -Onone
+ENABLE_TESTABILITY = YES
+GCC_OPTIMIZATION_LEVEL = 0
+ACTIVE_COMPILATION_CONDITIONS = DEBUG
+
+// Development API URLs (can be overridden by environment)
+ADMIN_API_URL = http://localhost:3001
+IOS_APP_KEY = 7f8e9d0c1b2a3c4d5e6f78901234567890abcdef1234567890abcdef12345678
+
+// Debug logging
+SWIFT_WHOLE_MODULE_OPTIMIZATION = NO

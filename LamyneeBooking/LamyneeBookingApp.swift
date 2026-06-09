@@ -39,8 +39,8 @@ struct ContentView: View {
         .onOpenURL { url in
             Task {
                 do {
-                    // Automatically parses deep link code and fetches session details from URL redirection
-                    _ = try await SupabaseService.shared.client.auth.handle(url)
+                    // Note: OAuth deep link handling will need to be implemented in LamyneeAPIService
+                    print("OAuth deep link handling not yet implemented in LamyneeAPIService")
                     authViewModel.checkActiveSession()
                 } catch {
                     print("Failed handling OAuth deep link callback: \(error)")

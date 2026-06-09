@@ -1,0 +1,15 @@
+// Shared configuration for Lamynee Booking iOS App
+
+// App Bundle Identifier
+PRODUCT_BUNDLE_IDENTIFIER = com.lamynee.LamyneeBooking
+
+// iOS Deployment Target
+IPHONEOS_DEPLOYMENT_TARGET = 17.0
+
+// Swift Language Version
+SWIFT_VERSION = 5.0
+
+// Build Settings
+ENABLE_MODULE_VERIFIER = YES
+CLANG_ENABLE_MODULES = YES
+SWIFT_ENABLE_MODULE_VERIFIER = YES

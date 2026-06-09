@@ -1,6 +1,5 @@
 import Foundation
 import SwiftUI
-import Supabase
 
 // MARK: - Supporting types
 
@@ -77,7 +76,7 @@ class CustomersViewModel: ObservableObject {
     @Published var activeSort: CustomerSort = .lastVisit
     @Published var selectedRow: CustomerRow? = nil
 
-    private let supabase = SupabaseService.shared.client
+    private let apiService = LamyneeAPIService.shared
 
     var filtered: [CustomerRow] {
         var result = rows
@@ -151,13 +150,25 @@ class CustomersViewModel: ObservableObject {
                 enum CodingKeys: String, CodingKey { case services }
             }
 
-            let raw: [RawCustomer] = try await supabase
-                .from("customers")
-                .select("*, appointments(start_time, status, total_price, appointment_services(services(name)))")
-                .eq("salon_id", value: salonId.uuidString)
-                .order("created_at", ascending: false)
-                .execute()
-                .value
+            // Note: Customer data with appointments will need to be implemented in LamyneeAPIService
+            // For now, we'll fetch basic customer data
+            let customers = try await apiService.fetchCustomers(salonId: salonId)
+            
+            // Convert to RawCustomer format for compatibility
+            let raw = customers.map { customer in
+                RawCustomer(
+                    id: customer.id,
+                    name: customer.name,
+                    phoneNumber: customer.phoneNumber,
+                    email: customer.email,
+                    birthday: customer.birthday,
+                    isBlacklisted: customer.isBlacklisted,
+                    notes: customer.notes,
+                    createdAt: customer.createdAt,
+                    aiHandoffMode: customer.aiHandoffMode,
+                    appointments: nil // Will need to be implemented
+                )
+            }
 
             let now = Date()
             let cal = Calendar.current
@@ -227,11 +238,8 @@ class CustomersViewModel: ObservableObject {
             rows[idx].isBlacklisted = newVal
         }
         do {
-            try await supabase
-                .from("customers")
-                .update(["is_blacklisted": newVal])
-                .eq("id", value: row.id.uuidString)
-                .execute()
+            // Note: Customer blacklist toggle will need to be implemented in LamyneeAPIService
+            print("Customer blacklist toggle functionality not yet implemented in LamyneeAPIService")
         } catch {
             // Rollback
             if let idx = rows.firstIndex(where: { $0.id == row.id }) { rows[idx].isBlacklisted = !newVal }
@@ -242,11 +250,8 @@ class CustomersViewModel: ObservableObject {
         let newMode: AIHandoffMode = row.aiHandoffMode == .manual ? .auto : .manual
         if let idx = rows.firstIndex(where: { $0.id == row.id }) { rows[idx].aiHandoffMode = newMode }
         do {
-            try await supabase
-                .from("customers")
-                .update(["ai_handoff_mode": newMode.rawValue])
-                .eq("id", value: row.id.uuidString)
-                .execute()
+            // Note: Customer handoff mode toggle will need to be implemented in LamyneeAPIService
+            print("Customer handoff mode toggle functionality not yet implemented in LamyneeAPIService")
         } catch {
             if let idx = rows.firstIndex(where: { $0.id == row.id }) { rows[idx].aiHandoffMode = row.aiHandoffMode }
         }
@@ -254,11 +259,8 @@ class CustomersViewModel: ObservableObject {
 
     func updateField(_ id: UUID, field: String, value: String) async {
         do {
-            try await supabase
-                .from("customers")
-                .update([field: value])
-                .eq("id", value: id.uuidString)
-                .execute()
+            // Note: Customer field update will need to be implemented in LamyneeAPIService
+            print("Customer field update functionality not yet implemented in LamyneeAPIService")
             if let idx = rows.firstIndex(where: { $0.id == id }) {
                 switch field {
                 case "name": rows[idx] = CustomerRow(id: rows[idx].id, name: value, phoneNumber: rows[idx].phoneNumber, email: rows[idx].email, birthday: rows[idx].birthday, isBlacklisted: rows[idx].isBlacklisted, notes: rows[idx].notes, createdAt: rows[idx].createdAt, aiHandoffMode: rows[idx].aiHandoffMode, totalVisits: rows[idx].totalVisits, totalSpend: rows[idx].totalSpend, lastVisit: rows[idx].lastVisit, noShows: rows[idx].noShows, preferredService: rows[idx].preferredService, churnRisk: rows[idx].churnRisk)

@@ -1,6 +1,5 @@
 import Foundation
 import SwiftUI
-import Supabase
 
 @MainActor
 class InboxViewModel: ObservableObject {
@@ -25,16 +24,11 @@ class InboxViewModel: ObservableObject {
     @Published var isSending = false
     @Published var newMessageText = ""
     
-    private let supabase = SupabaseService.shared.client
-    private var globalChannel: RealtimeChannelV2? = nil
-    private var chatChannel: RealtimeChannelV2? = nil
-    private var chatSubscriptionTask: Task<Void, Never>? = nil
+    private let apiService = LamyneeAPIService.shared
     private var activeSalonId: UUID? = nil
     
-    // Read Next.js server endpoint from Plist configurations
-    private var nextAPIURL: String {
-        Bundle.main.object(forInfoDictionaryKey: "NextAPIURL") as? String ?? "http://127.0.0.1:3001"
-    }
+    // Note: Realtime functionality will need to be implemented differently
+    // since Supabase realtime is being removed
     
     var filteredCustomers: [CustomerWithLastMessage] {
         if searchText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
@@ -54,31 +48,24 @@ class InboxViewModel: ObservableObject {
         self.loadError = nil
         self.activeSalonId = salonId
         do {
-            // Select customers and their messages (to extract the last message)
-            let rawCustomers: [CustomerWithMessagesDecodable] = try await supabase
-                .from("customers")
-                .select("*, messages(id, customer_id, content, direction, sender_type, status, created_at)")
-                .eq("salon_id", value: salonId.uuidString)
-                .execute()
-                .value
+            // Fetch customers using LamyneeAPIService
+            let fetchedCustomers = try await apiService.fetchCustomers(salonId: salonId)
             
-            // Map to CustomerWithLastMessage and sort by last message timestamp
-            let enriched = rawCustomers
-                .filter { !($0.messages ?? []).isEmpty }
-                .map { raw in
-                    let sortedMessages = raw.messages?.sorted(by: { $0.createdAt > $1.createdAt }) ?? []
-                    return CustomerWithLastMessage(
-                        customer: raw.customer,
-                        lastMessageAt: sortedMessages.first?.createdAt ?? raw.customer.createdAt,
-                        lastMessageContent: sortedMessages.first?.content ?? "",
-                        lastMessageDirection: sortedMessages.first?.direction ?? .inbound
-                    )
-                }
+            // Map to CustomerWithLastMessage - for now, we'll create placeholder entries
+            // Note: Message fetching will need to be implemented in LamyneeAPIService
+            let enriched = fetchedCustomers.map { customer in
+                return CustomerWithLastMessage(
+                    customer: customer,
+                    lastMessageAt: customer.createdAt,
+                    lastMessageContent: "No recent messages",
+                    lastMessageDirection: .inbound
+                )
+            }
             
             self.customers = enriched.sorted(by: { $0.lastMessageAt > $1.lastMessageAt })
             
-            // Subscribe to global message updates to bubble new threads to the top
-            subscribeToGlobalMessages(salonId: salonId)
+            // Note: Realtime subscription will need to be implemented differently
+            // subscribeToGlobalMessages(salonId: salonId)
             
         } catch {
             var errorMsg = "Error: \(error.localizedDescription)"
@@ -103,35 +90,9 @@ class InboxViewModel: ObservableObject {
     
     /// Subscribes to insert events on the messages table to update inbox list in real-time
     private func subscribeToGlobalMessages(salonId: UUID) {
-        // Unsubscribe from previous global changes if any
-        if let existing = globalChannel {
-            Task { await supabase.realtimeV2.removeChannel(existing) }
-        }
-        
-        let channel = supabase.realtimeV2.channel("global-messages-\(salonId.uuidString.prefix(6))")
-        let changes = channel.postgresChange(
-            InsertAction.self,
-            schema: "public",
-            table: "messages"
-        )
-        
-        self.globalChannel = channel
-        
-        Task {
-            await channel.subscribe()
-            for await change in changes {
-                let record = change.record
-                
-                // Parse message safely from dictionary record
-                guard let messageData = try? JSONSerialization.data(withJSONObject: record),
-                      let message = try? JSONDecoder().decode(Message.self, from: messageData) else {
-                    continue
-                }
-                
-                // Bubble conversation thread to top
-                updateInboxList(with: message)
-            }
-        }
+        // Note: Realtime functionality will need to be implemented differently
+        // since Supabase realtime is being removed
+        print("Realtime global message subscription not yet implemented")
     }
     
     private func updateInboxList(with message: Message) {
@@ -145,34 +106,9 @@ class InboxViewModel: ObservableObject {
             // Re-sort the entire list strictly by last message time
             customers.sort(by: { $0.lastMessageAt > $1.lastMessageAt })
         } else {
-            // Customer is not in the list. Fetch the customer details and messages asynchronously.
-            Task {
-                do {
-                    let rawCustomer: CustomerWithMessagesDecodable = try await supabase
-                        .from("customers")
-                        .select("*, messages(id, customer_id, content, direction, sender_type, status, created_at)")
-                        .eq("id", value: message.customerId.uuidString)
-                        .single()
-                        .execute()
-                        .value
-                    
-                    let sortedMessages = rawCustomer.messages?.sorted(by: { $0.createdAt > $1.createdAt }) ?? []
-                    let thread = CustomerWithLastMessage(
-                        customer: rawCustomer.customer,
-                        lastMessageAt: sortedMessages.first?.createdAt ?? rawCustomer.customer.createdAt,
-                        lastMessageContent: sortedMessages.first?.content ?? "",
-                        lastMessageDirection: sortedMessages.first?.direction ?? .inbound
-                    )
-                    
-                    // Double-check it wasn't added in the meantime
-                    if !self.customers.contains(where: { $0.customer.id == thread.customer.id }) {
-                        self.customers.append(thread)
-                        self.customers.sort(by: { $0.lastMessageAt > $1.lastMessageAt })
-                    }
-                } catch {
-                    print("[InboxViewModel] Failed to fetch new customer from message: \(error)")
-                }
-            }
+            // Customer is not in the list. This functionality will need to be implemented
+            // with LamyneeAPIService when real-time updates are added
+            print("New customer message detected - real-time updates not yet implemented")
         }
     }
     
@@ -182,18 +118,11 @@ class InboxViewModel: ObservableObject {
     private func loadMessages(for customer: Customer) {
         Task {
             do {
-                let fetched: [Message] = try await supabase
-                    .from("messages")
-                    .select()
-                    .eq("customer_id", value: customer.id.uuidString)
-                    .order("created_at", ascending: true)
-                    .execute()
-                    .value
+                let fetched = try await apiService.fetchMessages(customerId: customer.id)
+                self.messages = fetched.sorted { $0.createdAt < $1.createdAt }
                 
-                self.messages = fetched
-                
-                // Subscribe to live inserts for this customer's thread
-                subscribeToChatMessages(customerId: customer.id)
+                // Note: Realtime subscription will need to be implemented differently
+                // subscribeToChatMessages(customerId: customer.id)
             } catch {
                 print("Error loading messages for \(customer.id): \(error)")
             }
@@ -203,56 +132,27 @@ class InboxViewModel: ObservableObject {
     private func subscribeToChatMessages(customerId: UUID) {
         unsubscribeFromChat()
         
-        let channel = supabase.realtimeV2.channel("chat-\(customerId.uuidString.prefix(6))")
-        let changes = channel.postgresChange(
-            InsertAction.self,
-            schema: "public",
-            table: "messages",
-            filter: "customer_id=eq.\(customerId.uuidString)"
-        )
-        
-        self.chatChannel = channel
-        
-        chatSubscriptionTask = Task {
-            await channel.subscribe()
-            for await change in changes {
-                guard let messageData = try? JSONSerialization.data(withJSONObject: change.record),
-                      let message = try? JSONDecoder().decode(Message.self, from: messageData) else {
-                    continue
-                }
-                
-                // Append message to scroll feed
-                if !self.messages.contains(where: { $0.id == message.id }) {
-                    self.messages.append(message)
-                }
-                
-                // Bubble thread in list
-                updateInboxList(with: message)
-            }
-        }
+        // Note: Realtime functionality will need to be implemented differently
+        // since Supabase realtime is being removed
+        print("Realtime chat message subscription not yet implemented")
     }
     
     private func unsubscribeFromChat() {
-        chatSubscriptionTask?.cancel()
-        chatSubscriptionTask = nil
-        
-        if let channel = chatChannel {
-            Task { await supabase.realtimeV2.removeChannel(channel) }
-            chatChannel = nil
-        }
+        // Note: Realtime functionality will need to be implemented differently
+        // since Supabase realtime is being removed
+        print("Realtime chat unsubscription not yet implemented")
     }
     
     func cleanAllSubscriptions() {
         unsubscribeFromChat()
-        if let channel = globalChannel {
-            Task { await supabase.realtimeV2.removeChannel(channel) }
-            globalChannel = nil
-        }
+        // Note: Realtime functionality will need to be implemented differently
+        // since Supabase realtime is being removed
+        print("Realtime cleanup not yet implemented")
     }
     
     // MARK: - Outgoing Actions (Next.js API Proxies)
     
-    /// Sends a manual reply message via WhatsApp Cloud API proxy
+    /// Sends a manual reply message via Lamynee API
     func sendManualMessage() {
         guard let customer = selectedCustomer, !newMessageText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return }
         
@@ -261,32 +161,15 @@ class InboxViewModel: ObservableObject {
         isSending = true
         
         Task {
-            guard let url = URL(string: "\(nextAPIURL)/api/send") else {
-                isSending = false
-                return
-            }
-            
-            var request = URLRequest(url: url)
-            request.httpMethod = "POST"
-            request.setValue("application/json", forHTTPHeaderField: "Content-Type")
-            
-            let body: [String: String] = [
-                "customerId": customer.id.uuidString,
-                "content": content
-            ]
-            
             do {
-                request.httpBody = try JSONEncoder().encode(body)
-                let (_, response) = try await URLSession.shared.data(for: request)
+                let _ = try await apiService.sendMessage(customerId: customer.id, content: content)
+                // Success: Message sent successfully
+                print("Message sent successfully")
                 
-                if let httpResponse = response as? HTTPURLResponse, httpResponse.statusCode == 200 {
-                    // Success: Supabase Realtime will automatically push the logged message bubble back to our UI
-                    print("Message sent successfully")
-                } else {
-                    print("Failed to dispatch manual WhatsApp reply")
-                }
+                // Refresh messages to show the new message
+                loadMessages(for: customer)
             } catch {
-                print("Error dispatching manual reply: \(error)")
+                print("Error sending message: \(error)")
             }
             isSending = false
         }
@@ -297,41 +180,20 @@ class InboxViewModel: ObservableObject {
         guard let customer = selectedCustomer else { return }
         
         let currentMode = customer.aiHandoffMode
-        let nextMode = currentMode == .manual ? "auto" : "manual"
+        let nextMode = currentMode == .manual ? AIHandoffMode.auto : AIHandoffMode.manual
         isHandoffLoading = true
         
         Task {
-            guard let url = URL(string: "\(nextAPIURL)/api/agent/handoff") else {
-                isHandoffLoading = false
-                return
-            }
-            
-            var request = URLRequest(url: url)
-            request.httpMethod = "PATCH"
-            request.setValue("application/json", forHTTPHeaderField: "Content-Type")
-            
-            let body: [String: String] = [
-                "customerId": customer.id.uuidString,
-                "mode": nextMode
-            ]
-            
             do {
-                request.httpBody = try JSONEncoder().encode(body)
-                let (data, response) = try await URLSession.shared.data(for: request)
+                try await apiService.toggleHandoffMode(customerId: customer.id, mode: nextMode)
                 
-                if let httpResponse = response as? HTTPURLResponse, httpResponse.statusCode == 200 {
-                    // Update state locally in UI
-                    let newEnumMode = currentMode == .manual ? AIHandoffMode.auto : AIHandoffMode.manual
-                    
-                    self.selectedCustomer?.aiHandoffMode = newEnumMode
-                    
-                    if let index = customers.firstIndex(where: { $0.customer.id == customer.id }) {
-                        customers[index].customer.aiHandoffMode = newEnumMode
-                    }
-                    print("Handoff toggled to: \(nextMode)")
-                } else {
-                    print("Handoff change rejected by server")
+                // Update state locally in UI
+                self.selectedCustomer?.aiHandoffMode = nextMode
+                
+                if let index = customers.firstIndex(where: { $0.customer.id == customer.id }) {
+                    customers[index].customer.aiHandoffMode = nextMode
                 }
+                print("Handoff toggled to: \(nextMode)")
             } catch {
                 print("Error patching handoff state: \(error)")
             }

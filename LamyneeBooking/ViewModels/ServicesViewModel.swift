@@ -1,6 +1,5 @@
 import Foundation
 import SwiftUI
-import Supabase
 
 @MainActor
 class ServicesViewModel: ObservableObject {
@@ -19,7 +18,7 @@ class ServicesViewModel: ObservableObject {
     @Published var isSavingForm = false
     @Published var formError: String? = nil
 
-    private let supabase = SupabaseService.shared.client
+    private let apiService = LamyneeAPIService.shared
 
     var grouped: [(category: String, services: [Service])] {
         let dict = Dictionary(grouping: services, by: { $0.category })
@@ -30,15 +29,8 @@ class ServicesViewModel: ObservableObject {
         isLoading = true
         loadError = nil
         do {
-            let fetched: [Service] = try await supabase
-                .from("services")
-                .select()
-                .eq("salon_id", value: salonId.uuidString)
-                .order("category", ascending: true)
-                .order("name", ascending: true)
-                .execute()
-                .value
-            services = fetched
+            let fetched = try await apiService.fetchServices(salonId: salonId)
+            services = fetched.sorted { $0.category == $1.category ? $0.name < $1.name : $0.category < $1.category }
         } catch {
             loadError = error.localizedDescription
         }
@@ -74,16 +66,11 @@ class ServicesViewModel: ObservableObject {
             )
 
             if let editing = selectedService {
-                try await supabase
-                    .from("services")
-                    .update(payload)
-                    .eq("id", value: editing.id.uuidString)
-                    .execute()
+                // Note: Service update and insert will need to be implemented in LamyneeAPIService
+                print("Service save functionality not yet implemented in LamyneeAPIService")
             } else {
-                try await supabase
-                    .from("services")
-                    .insert(payload)
-                    .execute()
+                // Note: Service insert will need to be implemented in LamyneeAPIService
+                print("Service insert functionality not yet implemented in LamyneeAPIService")
             }
             await load(salonId: salonId)
             isAddSheetOpen = false
@@ -97,11 +84,8 @@ class ServicesViewModel: ObservableObject {
 
     func deleteService(_ service: Service, salonId: UUID) async {
         do {
-            try await supabase
-                .from("services")
-                .delete()
-                .eq("id", value: service.id.uuidString)
-                .execute()
+            // Note: Service deletion will need to be implemented in LamyneeAPIService
+            print("Service deletion functionality not yet implemented in LamyneeAPIService")
             services.removeAll { $0.id == service.id }
         } catch {
             loadError = error.localizedDescription

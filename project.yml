@@ -13,26 +13,23 @@ targets:
       GENERATE_INFOPLIST_FILE: true
       INFOPLIST_KEY_UILaunchScreen_Generation: true
       INFOPLIST_KEY_UISupportedInterfaceOrientations: "UIInterfaceOrientationPortrait"
-      # Custom Info.plist values for Supabase configurations
-      INFOPLIST_KEY_SupabaseURL: "http://127.0.0.1:54321"
-      INFOPLIST_KEY_SupabaseAnonKey: "sb_publishable_ACJWlzQHlZjBrEguHvfOxg_3BJgxAaH"
-      INFOPLIST_KEY_NextAPIURL: "http://127.0.0.1:3001"
+      # Custom Info.plist values for Lamynee API configuration
+      INFOPLIST_KEY_AdminAPIURL: "http://localhost:3001"
+      INFOPLIST_KEY_IOSAppKey: "7f8e9d0c1b2a3c4d5e6f78901234567890abcdef1234567890abcdef12345678"
       
       # App Transport Security exception for local HTTP connections
       INFOPLIST_KEY_NSAppTransportSecurity:
         NSAllowsArbitraryLoads: true
         
       PRODUCT_BUNDLE_IDENTIFIER: com.lamynee.LamyneeBooking
+      CODE_SIGN_IDENTITY: ""
+      CODE_SIGNING_REQUIRED: NO
+      CODE_SIGNING_ALLOWED: NO
       
       # URL Types registration for deep-linking OAuth redirects
       INFOPLIST_KEY_CFBundleURLTypes:
         - CFBundleURLSchemes:
             - com.lamynee.LamyneeBooking
           CFBundleURLName: "com.lamynee.LamyneeBooking"
-    dependencies:
-      - package: supabase-swift
-        product: Supabase
-packages:
-  supabase-swift:
-    url: https://github.com/supabase-community/supabase-swift.git
-    from: 2.22.0
+    dependencies: []
+packages: {}

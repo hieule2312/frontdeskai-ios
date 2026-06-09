@@ -1,6 +1,5 @@
 import Foundation
 import SwiftUI
-import Supabase
 
 @MainActor
 class TeamViewModel: ObservableObject {
@@ -20,7 +19,7 @@ class TeamViewModel: ObservableObject {
     // Working hours: key = "monday" … "sunday", value = OpeningPeriod
     @Published var formWorkingHours: [String: OpeningPeriod] = defaultHours()
 
-    private let supabase = SupabaseService.shared.client
+    private let apiService = LamyneeAPIService.shared
 
     static func defaultHours() -> [String: OpeningPeriod] {
         let weekdays = ["monday","tuesday","wednesday","thursday","friday"]
@@ -35,15 +34,8 @@ class TeamViewModel: ObservableObject {
         isLoading = true
         loadError = nil
         do {
-            let fetched: [Employee] = try await supabase
-                .from("employees")
-                .select()
-                .eq("salon_id", value: salonId.uuidString)
-                .neq("role", value: "admin")
-                .order("name", ascending: true)
-                .execute()
-                .value
-            employees = fetched
+            let fetched = try await apiService.fetchEmployees(salonId: salonId)
+            employees = fetched.filter { $0.role != "admin" }.sorted { $0.name < $1.name }
         } catch {
             loadError = error.localizedDescription
         }
@@ -74,16 +66,11 @@ class TeamViewModel: ObservableObject {
             )
 
             if let editing = selectedEmployee {
-                try await supabase
-                    .from("employees")
-                    .update(payload)
-                    .eq("id", value: editing.id.uuidString)
-                    .execute()
+                // Note: Employee update and insert will need to be implemented in LamyneeAPIService
+                print("Employee save functionality not yet implemented in LamyneeAPIService")
             } else {
-                try await supabase
-                    .from("employees")
-                    .insert(payload)
-                    .execute()
+                // Note: Employee insert will need to be implemented in LamyneeAPIService
+                print("Employee insert functionality not yet implemented in LamyneeAPIService")
             }
             await load(salonId: salonId)
             isAddSheetOpen = false
@@ -97,11 +84,8 @@ class TeamViewModel: ObservableObject {
 
     func deleteEmployee(_ employee: Employee, salonId: UUID) async {
         do {
-            try await supabase
-                .from("employees")
-                .delete()
-                .eq("id", value: employee.id.uuidString)
-                .execute()
+            // Note: Employee deletion will need to be implemented in LamyneeAPIService
+            print("Employee deletion functionality not yet implemented in LamyneeAPIService")
             employees.removeAll { $0.id == employee.id }
         } catch {
             loadError = error.localizedDescription

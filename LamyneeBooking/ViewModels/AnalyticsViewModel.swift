@@ -1,6 +1,5 @@
 import Foundation
 import SwiftUI
-import Supabase
 
 // MARK: - Period
 
@@ -82,7 +81,7 @@ class AnalyticsViewModel: ObservableObject {
     @Published var isLoading = false
     @Published var loadError: String? = nil
 
-    private let supabase = SupabaseService.shared.client
+    private let apiService = LamyneeAPIService.shared
 
     // Re-fetch when period changes
     func load(salonId: UUID) async {
@@ -129,25 +128,15 @@ class AnalyticsViewModel: ObservableObject {
                 enum CodingKeys: String, CodingKey { case id, name }
             }
 
-            let appts: [RawAppt] = try await supabase
-                .from("appointments")
-                .select("*, employees(id, name), appointment_services(services(id, name, category, price))")
-                .eq("salon_id", value: salonId.uuidString)
-                .gte("start_time", value: iso(start))
-                .lte("start_time", value: iso(end))
-                .execute()
-                .value
+            // Note: Analytics data fetching will need to be implemented in LamyneeAPIService
+            // For now, we'll use placeholder data
+            let appts: [RawAppt] = []
 
             // New customers in period
             struct RawCustomer: Codable { let id: UUID; let createdAt: Date; enum CodingKeys: String, CodingKey { case id; case createdAt = "created_at" } }
-            let newCusts: [RawCustomer] = try await supabase
-                .from("customers")
-                .select("id, created_at")
-                .eq("salon_id", value: salonId.uuidString)
-                .gte("created_at", value: iso(start))
-                .lte("created_at", value: iso(end))
-                .execute()
-                .value
+            // Note: Customer analytics data fetching will need to be implemented in LamyneeAPIService
+            // For now, we'll use placeholder data
+            let newCusts: [RawCustomer] = []
 
             // Build summary
             let completed = appts.filter { $0.status == "completed" }
@@ -227,14 +216,9 @@ class AnalyticsViewModel: ObservableObject {
                 if uniqueCustIds.isEmpty { return [] }
                 let ids = uniqueCustIds.map { $0.uuidString }
                 struct RC: Codable { let customerId: UUID; enum CodingKeys: String, CodingKey { case customerId = "customer_id" } }
-                let prev: [RC] = try await supabase
-                    .from("appointments")
-                    .select("customer_id")
-                    .eq("salon_id", value: salonId.uuidString)
-                    .lt("start_time", value: iso(start))
-                    .in("customer_id", values: ids)
-                    .execute()
-                    .value
+                // Note: Previous customer analytics data fetching will need to be implemented in LamyneeAPIService
+                // For now, we'll use placeholder data
+                let prev: [RC] = []
                 return prev.map { $0.customerId }
             }()
             let returningRate = uniqueCustIds.isEmpty ? 0 : Double(Set(returningCustIds).count) / Double(uniqueCustIds.count)
