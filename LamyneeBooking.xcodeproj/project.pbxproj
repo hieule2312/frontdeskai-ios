@@ -7,19 +7,27 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		10FF720930E3BCE27BB30D76 /* TeamView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 60ED558406C2466BE0293BB0 /* TeamView.swift */; };
 		131890DF6C7EB81A97416FA2 /* Customer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0FF38D4F2DA8176A46762E11 /* Customer.swift */; };
 		22D9A2640FCE342EDB6E735E /* Message.swift in Sources */ = {isa = PBXBuildFile; fileRef = D0DBFC15138B1A5C3081AEE8 /* Message.swift */; };
 		2DC968C3964FD6EB9EC03432 /* InboxViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB71C38829B453CBA33F30BC /* InboxViewModel.swift */; };
 		37DFC8A3FE666392D2B130A3 /* ConversationListView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A4681270D341B4A7F790DEE5 /* ConversationListView.swift */; };
+		3B60D7AE3FD41D7CEA19BE50 /* ServicesViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 00298275C2D28E6FD71102BC /* ServicesViewModel.swift */; };
 		474BC9598D65BEE34F20A546 /* Supabase in Frameworks */ = {isa = PBXBuildFile; productRef = 6A2F7A7DB875D81DEA5816DC /* Supabase */; };
 		491C6308BB81C7336E92E3FC /* AuthViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3BE902C7621238FD5AF8232B /* AuthViewModel.swift */; };
+		52F8A6064326EEEE159C4C69 /* AnalyticsViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 412556F1BF2C28E83DFA8A13 /* AnalyticsViewModel.swift */; };
 		5E558CA6B071A9ECB3C22B40 /* ChatView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AFDC71347B16F756A5FE0B97 /* ChatView.swift */; };
 		68038CDF70F7EA79E395A2DB /* Service.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9AD16ABB88E5D5C39A65674E /* Service.swift */; };
+		6FEB0A479333717A0DA565FF /* CustomerListView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0F21D315C4206215EA9EEA3 /* CustomerListView.swift */; };
+		7031D2D00964AC52F02C1C28 /* TeamViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3256D392787625C3D370BEC4 /* TeamViewModel.swift */; };
 		76B5C090B4B90D9DCEC02E52 /* DashboardView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D5ED5F7FA5E75D378A733ECF /* DashboardView.swift */; };
+		851DD4B22532448C4FCE2B6D /* CustomersViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8C00386E7E90C10E751BAED4 /* CustomersViewModel.swift */; };
 		855EF71E9810C13E7FDB8FEB /* SalonSelectorView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4E3884A822B23BD99BE9E199 /* SalonSelectorView.swift */; };
+		86A9847497E379DF4EBC07F4 /* CustomerDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 93CCF4B8DEF4D25287A52F10 /* CustomerDetailView.swift */; };
 		A9493C794203987A71D94A99 /* LoginView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4737E131A24216A843DA4FDA /* LoginView.swift */; };
 		BAE515A3A29DD27E92E4BBD1 /* BlockedSlot.swift in Sources */ = {isa = PBXBuildFile; fileRef = BCCB0F56E121E4D19C8BED11 /* BlockedSlot.swift */; };
 		BF15DCBFC7676454F36255F9 /* LamyneeBookingApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1C02757DDCC459FD1C3C6D4D /* LamyneeBookingApp.swift */; };
+		C083A6344421751FBC5B70D2 /* Color+Theme.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5166EF73D1BA102A45E01D1E /* Color+Theme.swift */; };
 		CFF6C44280A9B87FA598AC9D /* Salon.swift in Sources */ = {isa = PBXBuildFile; fileRef = D789AA1922254216ABF3DEB1 /* Salon.swift */; };
 		D229247794544E34CDFEB168 /* SupabaseService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 06C63CC6D6B0B53DB4877D68 /* SupabaseService.swift */; };
 		DB99CFFA65D57A33C5D1F92E /* Employee.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1AB552E4606D638C3477F501 /* Employee.swift */; };
@@ -27,24 +35,36 @@
 		F2BD84BAAC86CEFC60E03947 /* MainTabView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D553BDD9C822AA20F0E4A458 /* MainTabView.swift */; };
 		F55FD0F008F79AD2B940554E /* AppointmentDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 45A7C802C4DDA1940D51D106 /* AppointmentDetailView.swift */; };
 		F8D01AD6019CDF0E1B9B7259 /* Appointment.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3ABAF090CB138775E0662498 /* Appointment.swift */; };
+		FDB9CA9CB8EBC388051E0C27 /* ServicesView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 90F5DF1BAD93A7912276A850 /* ServicesView.swift */; };
+		FDD8BF350C55F1FCDC638ED8 /* AnalyticsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A507AE9FDE028D8F6A92A178 /* AnalyticsView.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
+		00298275C2D28E6FD71102BC /* ServicesViewModel.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = ServicesViewModel.swift; sourceTree = "<group>"; };
 		06C63CC6D6B0B53DB4877D68 /* SupabaseService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SupabaseService.swift; sourceTree = "<group>"; };
 		0FF38D4F2DA8176A46762E11 /* Customer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Customer.swift; sourceTree = "<group>"; };
 		1AB552E4606D638C3477F501 /* Employee.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Employee.swift; sourceTree = "<group>"; };
 		1C02757DDCC459FD1C3C6D4D /* LamyneeBookingApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LamyneeBookingApp.swift; sourceTree = "<group>"; };
+		3256D392787625C3D370BEC4 /* TeamViewModel.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = TeamViewModel.swift; sourceTree = "<group>"; };
 		3ABAF090CB138775E0662498 /* Appointment.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Appointment.swift; sourceTree = "<group>"; };
 		3BE902C7621238FD5AF8232B /* AuthViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AuthViewModel.swift; sourceTree = "<group>"; };
+		412556F1BF2C28E83DFA8A13 /* AnalyticsViewModel.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = AnalyticsViewModel.swift; sourceTree = "<group>"; };
 		45A7C802C4DDA1940D51D106 /* AppointmentDetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppointmentDetailView.swift; sourceTree = "<group>"; };
 		4737E131A24216A843DA4FDA /* LoginView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LoginView.swift; sourceTree = "<group>"; };
 		4E3884A822B23BD99BE9E199 /* SalonSelectorView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SalonSelectorView.swift; sourceTree = "<group>"; };
+		5166EF73D1BA102A45E01D1E /* Color+Theme.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = "Color+Theme.swift"; path = "Extensions/Color+Theme.swift"; sourceTree = "<group>"; };
+		60ED558406C2466BE0293BB0 /* TeamView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = TeamView.swift; path = Team/TeamView.swift; sourceTree = "<group>"; };
+		8C00386E7E90C10E751BAED4 /* CustomersViewModel.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = CustomersViewModel.swift; sourceTree = "<group>"; };
+		90F5DF1BAD93A7912276A850 /* ServicesView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = ServicesView.swift; path = Services/ServicesView.swift; sourceTree = "<group>"; };
+		93CCF4B8DEF4D25287A52F10 /* CustomerDetailView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = CustomerDetailView.swift; path = Customers/CustomerDetailView.swift; sourceTree = "<group>"; };
 		9AD16ABB88E5D5C39A65674E /* Service.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Service.swift; sourceTree = "<group>"; };
 		A4681270D341B4A7F790DEE5 /* ConversationListView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ConversationListView.swift; sourceTree = "<group>"; };
+		A507AE9FDE028D8F6A92A178 /* AnalyticsView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = AnalyticsView.swift; path = Analytics/AnalyticsView.swift; sourceTree = "<group>"; };
 		AC44A0E3856328C2DAEE1894 /* DashboardViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DashboardViewModel.swift; sourceTree = "<group>"; };
 		AFDC71347B16F756A5FE0B97 /* ChatView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChatView.swift; sourceTree = "<group>"; };
 		BB71C38829B453CBA33F30BC /* InboxViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InboxViewModel.swift; sourceTree = "<group>"; };
 		BCCB0F56E121E4D19C8BED11 /* BlockedSlot.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BlockedSlot.swift; sourceTree = "<group>"; };
+		C0F21D315C4206215EA9EEA3 /* CustomerListView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = CustomerListView.swift; path = Customers/CustomerListView.swift; sourceTree = "<group>"; };
 		D0DBFC15138B1A5C3081AEE8 /* Message.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Message.swift; sourceTree = "<group>"; };
 		D553BDD9C822AA20F0E4A458 /* MainTabView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MainTabView.swift; sourceTree = "<group>"; };
 		D5ED5F7FA5E75D378A733ECF /* DashboardView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DashboardView.swift; sourceTree = "<group>"; };
@@ -81,6 +101,23 @@
 			path = Services;
 			sourceTree = "<group>";
 		};
+		1CC0588C39C2D376F5CA6CEE /* Customers */ = {
+			isa = PBXGroup;
+			children = (
+				C0F21D315C4206215EA9EEA3 /* CustomerListView.swift */,
+				93CCF4B8DEF4D25287A52F10 /* CustomerDetailView.swift */,
+			);
+			name = Customers;
+			sourceTree = "<group>";
+		};
+		24194AA33B62C0BDA8986FF7 /* Services */ = {
+			isa = PBXGroup;
+			children = (
+				90F5DF1BAD93A7912276A850 /* ServicesView.swift */,
+			);
+			name = Services;
+			sourceTree = "<group>";
+		};
 		243D9A8AB2705C6610462C66 /* Models */ = {
 			isa = PBXGroup;
 			children = (
@@ -104,6 +141,14 @@
 			path = Calendar;
 			sourceTree = "<group>";
 		};
+		5647CC22DEC1728D4CD6F194 /* Team */ = {
+			isa = PBXGroup;
+			children = (
+				60ED558406C2466BE0293BB0 /* TeamView.swift */,
+			);
+			name = Team;
+			sourceTree = "<group>";
+		};
 		5CBA1A2C5FD05696B33E6E9A = {
 			isa = PBXGroup;
 			children = (
@@ -118,6 +163,10 @@
 				3BE902C7621238FD5AF8232B /* AuthViewModel.swift */,
 				AC44A0E3856328C2DAEE1894 /* DashboardViewModel.swift */,
 				BB71C38829B453CBA33F30BC /* InboxViewModel.swift */,
+				8C00386E7E90C10E751BAED4 /* CustomersViewModel.swift */,
+				412556F1BF2C28E83DFA8A13 /* AnalyticsViewModel.swift */,
+				00298275C2D28E6FD71102BC /* ServicesViewModel.swift */,
+				3256D392787625C3D370BEC4 /* TeamViewModel.swift */,
 			);
 			path = ViewModels;
 			sourceTree = "<group>";
@@ -139,8 +188,17 @@
 				1AC36A4CC0BD2729403E602F /* Services */,
 				6D3132E089BFFD1CEA28891F /* ViewModels */,
 				CAC5313094ECC8E1B4C2C0E7 /* Views */,
+				B51EB896F2BD8C2F926112E5 /* Extensions */,
 			);
 			path = LamyneeBooking;
+			sourceTree = "<group>";
+		};
+		B51EB896F2BD8C2F926112E5 /* Extensions */ = {
+			isa = PBXGroup;
+			children = (
+				5166EF73D1BA102A45E01D1E /* Color+Theme.swift */,
+			);
+			name = Extensions;
 			sourceTree = "<group>";
 		};
 		CAC5313094ECC8E1B4C2C0E7 /* Views */ = {
@@ -150,6 +208,10 @@
 				1946444DAF36CF6BF1271BA6 /* Auth */,
 				2B670C36FA38BA1B7FFDBF34 /* Calendar */,
 				7854D81F02ED96E0589EF5E9 /* Inbox */,
+				1CC0588C39C2D376F5CA6CEE /* Customers */,
+				FC04A31941A67896ED6E3DAB /* Analytics */,
+				24194AA33B62C0BDA8986FF7 /* Services */,
+				5647CC22DEC1728D4CD6F194 /* Team */,
 			);
 			path = Views;
 			sourceTree = "<group>";
@@ -160,6 +222,14 @@
 				FC45CD5A9B035998FB2AB33B /* LamyneeBooking.app */,
 			);
 			name = Products;
+			sourceTree = "<group>";
+		};
+		FC04A31941A67896ED6E3DAB /* Analytics */ = {
+			isa = PBXGroup;
+			children = (
+				A507AE9FDE028D8F6A92A178 /* AnalyticsView.swift */,
+			);
+			name = Analytics;
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
@@ -241,6 +311,16 @@
 				855EF71E9810C13E7FDB8FEB /* SalonSelectorView.swift in Sources */,
 				68038CDF70F7EA79E395A2DB /* Service.swift in Sources */,
 				D229247794544E34CDFEB168 /* SupabaseService.swift in Sources */,
+				C083A6344421751FBC5B70D2 /* Color+Theme.swift in Sources */,
+				6FEB0A479333717A0DA565FF /* CustomerListView.swift in Sources */,
+				86A9847497E379DF4EBC07F4 /* CustomerDetailView.swift in Sources */,
+				FDD8BF350C55F1FCDC638ED8 /* AnalyticsView.swift in Sources */,
+				FDB9CA9CB8EBC388051E0C27 /* ServicesView.swift in Sources */,
+				10FF720930E3BCE27BB30D76 /* TeamView.swift in Sources */,
+				851DD4B22532448C4FCE2B6D /* CustomersViewModel.swift in Sources */,
+				52F8A6064326EEEE159C4C69 /* AnalyticsViewModel.swift in Sources */,
+				3B60D7AE3FD41D7CEA19BE50 /* ServicesViewModel.swift in Sources */,
+				7031D2D00964AC52F02C1C28 /* TeamViewModel.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

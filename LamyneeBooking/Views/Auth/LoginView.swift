@@ -40,12 +40,12 @@ struct LoginView: View {
                 
                 // Branding Header
                 VStack(spacing: 16) {
-                    // Logo Box
+                    // Logo Box — bg-appPrimary matching web
                     ZStack {
                         RoundedRectangle(cornerRadius: 24, style: .continuous)
-                            .fill(Color(hex: "D18A90"))
+                            .fill(Color.appPrimary)
                             .frame(width: 80, height: 80)
-                            .shadow(color: Color(hex: "D18A90").opacity(0.3), radius: 15, x: 0, y: 10)
+                            .shadow(color: Color.appPrimary.opacity(0.3), radius: 15, x: 0, y: 10)
                         
                         Text("L")
                             .font(.system(size: 40, weight: .black))
@@ -107,25 +107,22 @@ struct LoginView: View {
                     .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
                     .signInWithAppleButtonStyle(.black)
                     
-                    // Custom Google Sign-In Button
+                    // Custom Google Sign-In Button — bg-appPrimary matching web
                     Button {
                         authViewModel.handleGoogleSignIn()
                     } label: {
                         HStack(spacing: 12) {
-                            Image(systemName: "g.circle.fill") // Placeholder for Google Icon
+                            Image(systemName: "g.circle.fill")
                                 .font(.system(size: 22))
                             Text("Continue with Google")
                                 .font(.system(size: 16, weight: .bold))
                         }
-                        .foregroundColor(Color(hex: "1E293B"))
+                        .foregroundColor(.white)
                         .frame(maxWidth: .infinity)
                         .frame(height: 56)
-                        .background(Color.white)
+                        .background(Color.appPrimary)
                         .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
-                        .overlay(
-                            RoundedRectangle(cornerRadius: 18, style: .continuous)
-                                .stroke(Color(hex: "E2E8F0"), lineWidth: 1)
-                        )
+                        .shadow(color: Color.appPrimary.opacity(0.25), radius: 8, x: 0, y: 4)
                     }
                     
                     // Local Developer Bypass Panel
@@ -259,32 +256,7 @@ struct LoginView: View {
     }
 }
 
-// SwiftUI hex color extension helper
-extension Color {
-    init(hex: String) {
-        let hex = hex.trimmingCharacters(in: CharacterSet.alphanumerics.inverted)
-        var int: UInt64 = 0
-        Scanner(string: hex).scanHexInt64(&int)
-        let a, r, g, b: UInt64
-        switch hex.count {
-        case 3: // RGB (12-bit)
-            (a, r, g, b) = (255, (int >> 8) * 17, (int >> 4 & 0xF) * 17, (int & 0xF) * 17)
-        case 6: // RGB (24-bit)
-            (a, r, g, b) = (255, int >> 16, int >> 8 & 0xFF, int & 0xFF)
-        case 8: // ARGB (32-bit)
-            (a, r, g, b) = (int >> 24, int >> 16 & 0xFF, int >> 8 & 0xFF, int & 0xFF)
-        default:
-            (a, r, g, b) = (1, 1, 1, 0)
-        }
-        self.init(
-            .sRGB,
-            red: Double(r) / 255,
-            green: Double(g) / 255,
-            blue: Double(b) / 255,
-            opacity: Double(a) / 255
-        )
-    }
-}
+// Color(hex:) is defined in Color+Theme.swift
 #Preview {
     LoginView()
         .environmentObject(AuthViewModel())

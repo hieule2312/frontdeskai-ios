@@ -3,40 +3,41 @@ import SwiftUI
 struct DashboardView: View {
     @StateObject private var viewModel = DashboardViewModel()
     @EnvironmentObject var authViewModel: AuthViewModel
-    
+
     @State private var isCreateSheetOpen = false
     @State private var selectedCellEmployeeId: UUID? = nil
     @State private var selectedCellTime: String? = nil
-    
-    // Scale factor for time heights: 2 points per minute = 120 points per hour
+
+    // 2 pts per minute = 120 pts per hour — matches web PIXELS_PER_MINUTE = 2
     private let pointsPerMinute: CGFloat = 2.0
     private let startHour = 8
     private let endHour = 22
-    
+
     var body: some View {
         ZStack {
-            // Snow White background with a hint of rose (from globals.css)
-            Color(hex: "FFFAFA")
-                .ignoresSafeArea()
-            
+            Color.appBackground.ignoresSafeArea()
+
             VStack(spacing: 0) {
-                // Sleek, Minimalist Date Selector Header
-                DateSelectorHeader(currentDate: $viewModel.currentDate)
-                    .background(Color.white)
-                    .shadow(color: Color.black.opacity(0.015), radius: 5, x: 0, y: 3)
-                
+                // ── Web-aligned mobile calendar header ─────────────────────
+                CalendarHeaderView(viewModel: viewModel, onAdd: { isCreateSheetOpen = true })
+                    .background(Color.appCard)
+                    .overlay(
+                        Rectangle()
+                            .frame(height: 1)
+                            .foregroundColor(Color.appBorder),
+                        alignment: .bottom
+                    )
+
                 if viewModel.isLoading {
                     Spacer()
                     ProgressView()
-                        .tint(Color(hex: "936674"))
+                        .tint(Color.appPrimary)
                         .scaleEffect(1.2)
                     Spacer()
                 } else {
                     if viewModel.viewType == .agenda {
-                        // Chronological Modern Timeline List View
                         AgendaListView(viewModel: viewModel)
                     } else {
-                        // Sticky Header side-by-side staff columns grid
                         TeamTimeGridView(
                             viewModel: viewModel,
                             startHour: startHour,
@@ -52,52 +53,10 @@ struct DashboardView: View {
         }
         .navigationTitle("Calendar")
         .navigationBarTitleDisplayMode(.inline)
-        .toolbar {
-            ToolbarItem(placement: .navigationBarLeading) {
-                Button {
-                    Task {
-                        _ = await viewModel.completeAllTodayConfirmed()
-                    }
-                } label: {
-                    HStack(spacing: 4) {
-                        Image(systemName: "checkmark.circle")
-                        Text("Complete All")
-                            .font(.system(size: 13, weight: .semibold))
-                    }
-                    .foregroundColor(Color(hex: "936674"))
-                }
-            }
-            
-            ToolbarItem(placement: .navigationBarTrailing) {
-                HStack(spacing: 14) {
-                    // View Toggle Button (Agenda vs Columns)
-                    Button {
-                        withAnimation(.easeInOut(duration: 0.2)) {
-                            viewModel.viewType = (viewModel.viewType == .agenda) ? .columns : .agenda
-                        }
-                    } label: {
-                        Image(systemName: viewModel.viewType == .agenda ? "calendar.day.timeline.left" : "list.bullet.rectangle.portrait")
-                            .font(.system(size: 16, weight: .bold))
-                            .foregroundColor(Color(hex: "936674"))
-                    }
-                    
-                    // Add Event Button
-                    Button {
-                        isCreateSheetOpen = true
-                    } label: {
-                        Image(systemName: "plus")
-                            .font(.system(size: 18, weight: .bold))
-                            .foregroundColor(Color(hex: "936674"))
-                    }
-                }
-            }
-        }
         .onAppear {
             if let salon = authViewModel.selectedSalon {
                 viewModel.setSalonId(salon.id)
-                Task {
-                    await viewModel.loadCalendarData(salonId: salon.id)
-                }
+                Task { await viewModel.loadCalendarData(salonId: salon.id) }
             }
         }
         .sheet(isPresented: $isCreateSheetOpen) {
@@ -122,119 +81,305 @@ struct DashboardView: View {
     }
 }
 
-// MARK: - Date Selector Header
-struct DateSelectorHeader: View {
-    @Binding var currentDate: Date
-    private let calendar = Calendar.current
-    
+// MARK: - Web-aligned Calendar Header
+// Matches CalendarHeader.tsx mobile layout exactly
+struct CalendarHeaderView: View {
+    @ObservedObject var viewModel: DashboardViewModel
+    let onAdd: () -> Void
+
+    @State private var showDatePicker = false
+
+    private var hasCompleteAll: Bool {
+        guard viewModel.viewType == .agenda else { return false }
+        let cal = Calendar.current
+        return viewModel.appointments.contains {
+            cal.isDate($0.startTime, inSameDayAs: viewModel.currentDate) &&
+            $0.status == .confirmed
+        }
+    }
+
     var body: some View {
-        VStack(spacing: 8) {
-            // Month & Year controls
-            HStack {
+        VStack(spacing: 0) {
+            // ── Row 1: DatePicker + Prev/Next + Add ────────────────────────
+            HStack(spacing: 8) {
+                // DatePicker button — "9 Jun 2026" style
                 Button {
-                    adjustDate(by: -7) // Go back 1 week
+                    withAnimation(.easeInOut(duration: 0.2)) { showDatePicker.toggle() }
                 } label: {
-                    Image(systemName: "chevron.left.double")
-                        .foregroundColor(Color(hex: "936674").opacity(0.6))
-                        .font(.system(size: 14, weight: .bold))
+                    HStack(spacing: 6) {
+                        Image(systemName: "calendar")
+                            .font(.system(size: 15, weight: .semibold))
+                            .foregroundColor(.appPrimary)
+                        Text(formatDisplayDate(viewModel.currentDate))
+                            .font(.system(size: 14, weight: .semibold))
+                            .foregroundColor(Color.slate800)
+                        Image(systemName: "chevron.down")
+                            .font(.system(size: 12, weight: .semibold))
+                            .foregroundColor(Color.slate500)
+                            .rotationEffect(.degrees(showDatePicker ? 180 : 0))
+                    }
+                    .padding(.horizontal, 12)
+                    .padding(.vertical, 10)
+                    .background(Color.slate100)
+                    .overlay(RoundedRectangle(cornerRadius: 10).stroke(Color.slate200, lineWidth: 1))
+                    .clipShape(RoundedRectangle(cornerRadius: 10))
                 }
-                
-                Button {
-                    adjustDate(by: -1) // Go back 1 day
-                } label: {
-                    Image(systemName: "chevron.left")
-                        .foregroundColor(Color(hex: "936674"))
-                        .font(.system(size: 16, weight: .bold))
-                        .padding(.horizontal, 8)
-                }
-                
-                Spacer()
-                
-                // Tap month name to jump to today
-                Button {
-                    currentDate = Date()
-                } label: {
-                    Text(formatMonthYear(currentDate))
-                        .font(.system(size: 16, weight: .black))
-                        .foregroundColor(Color(hex: "2D1B24"))
-                }
-                
-                Spacer()
-                
-                Button {
-                    adjustDate(by: 1) // Go forward 1 day
-                } label: {
-                    Image(systemName: "chevron.right")
-                        .foregroundColor(Color(hex: "936674"))
-                        .font(.system(size: 16, weight: .bold))
-                        .padding(.horizontal, 8)
-                }
-                
-                Button {
-                    adjustDate(by: 7) // Go forward 1 week
-                } label: {
-                    Image(systemName: "chevron.right.double")
-                        .foregroundColor(Color(hex: "936674").opacity(0.6))
-                        .font(.system(size: 14, weight: .bold))
-                }
-            }
-            .padding(.horizontal, 16)
-            .padding(.top, 10)
-            
-            // Horizontal sliding week calendar (minimum clutter, sleek indicator)
-            ScrollView(.horizontal, showsIndicators: false) {
-                HStack(spacing: 12) {
-                    ForEach(-3...3, id: \.self) { offset in
-                        let day = calendar.date(byAdding: .day, value: offset, to: currentDate)!
-                        let isSelected = calendar.isDate(day, inSameDayAs: currentDate)
-                        let isToday = calendar.isDateInToday(day)
-                        
-                        Button {
-                            currentDate = day
-                        } label: {
-                            VStack(spacing: 4) {
-                                Text(formatWeekday(day))
-                                    .font(.system(size: 9, weight: .bold))
-                                    .foregroundColor(isSelected ? Color(hex: "936674") : Color(hex: "2D1B24").opacity(0.4))
-                                
-                                Text("\(calendar.component(.day, from: day))")
-                                    .font(.system(size: 14, weight: .bold))
-                                    .foregroundColor(isSelected ? .white : Color(hex: "2D1B24"))
-                                    .frame(width: 32, height: 32)
-                                    .background(isSelected ? Color(hex: "936674") : Color.clear)
-                                    .clipShape(Circle())
-                                    .overlay(
-                                        Circle()
-                                            .stroke(Color(hex: "936674"), lineWidth: isToday && !isSelected ? 1.5 : 0)
-                                    )
-                            }
-                            .padding(.vertical, 6)
-                            .padding(.horizontal, 6)
-                        }
+
+                // Prev/Next navigation pills
+                HStack(spacing: 2) {
+                    Button { viewModel.currentDate = Calendar.current.date(byAdding: .day, value: -1, to: viewModel.currentDate)! } label: {
+                        Image(systemName: "chevron.left")
+                            .font(.system(size: 16, weight: .semibold))
+                            .foregroundColor(Color.slate600)
+                            .frame(width: 40, height: 40)
+                            .contentShape(Rectangle())
+                    }
+                    Button { viewModel.currentDate = Calendar.current.date(byAdding: .day, value: 1, to: viewModel.currentDate)! } label: {
+                        Image(systemName: "chevron.right")
+                            .font(.system(size: 16, weight: .semibold))
+                            .foregroundColor(Color.slate600)
+                            .frame(width: 40, height: 40)
+                            .contentShape(Rectangle())
                     }
                 }
-                .padding(.horizontal, 16)
+                .background(Color.slate100)
+                .overlay(RoundedRectangle(cornerRadius: 10).stroke(Color.slate200, lineWidth: 1))
+                .clipShape(RoundedRectangle(cornerRadius: 10))
+
+                Spacer()
+
+                // + Add button
+                Button(action: onAdd) {
+                    Image(systemName: "plus")
+                        .font(.system(size: 18, weight: .bold))
+                        .foregroundColor(.appPrimary)
+                        .frame(width: 40, height: 40)
+                        .background(Color.appMuted)
+                        .clipShape(RoundedRectangle(cornerRadius: 10))
+                }
             }
+            .padding(.horizontal, 12)
+            .padding(.top, 10)
+            .padding(.bottom, 8)
+
+            // ── Row 2: View toggle + Complete All ─────────────────────────
+            HStack(spacing: 10) {
+                // Day / 3-Day segmented toggle
+                HStack(spacing: 2) {
+                    ForEach([CalendarViewType.agenda, CalendarViewType.columns], id: \.self) { type in
+                        let isActive = viewModel.viewType == type
+                        Button {
+                            withAnimation(.easeInOut(duration: 0.15)) { viewModel.viewType = type }
+                        } label: {
+                            Text(type == .agenda ? "Day" : "Team")
+                                .font(.system(size: 10, weight: .bold))
+                                .textCase(.uppercase)
+                                .padding(.horizontal, 14)
+                                .padding(.vertical, 7)
+                                .background(isActive ? Color.appCard : Color.clear)
+                                .foregroundColor(isActive ? Color.appPrimary : Color.slate400)
+                                .clipShape(RoundedRectangle(cornerRadius: 8))
+                                .shadow(color: isActive ? Color.black.opacity(0.06) : .clear, radius: 4, x: 0, y: 1)
+                        }
+                        .buttonStyle(.plain)
+                    }
+                }
+                .padding(3)
+                .background(Color.slate100)
+                .overlay(RoundedRectangle(cornerRadius: 10).stroke(Color.slate200, lineWidth: 1))
+                .clipShape(RoundedRectangle(cornerRadius: 10))
+
+                // Complete All — emerald pill, only when applicable
+                if hasCompleteAll {
+                    Button {
+                        Task { _ = await viewModel.completeAllTodayConfirmed() }
+                    } label: {
+                        HStack(spacing: 5) {
+                            Image(systemName: "checkmark.circle.fill")
+                                .font(.system(size: 12))
+                            Text("Complete All")
+                                .font(.system(size: 10, weight: .bold))
+                                .textCase(.uppercase)
+                                .tracking(0.5)
+                        }
+                        .foregroundColor(Color.badgeEmeraldText)
+                        .padding(.horizontal, 12)
+                        .padding(.vertical, 7)
+                        .background(Color.badgeEmeraldBg)
+                        .overlay(RoundedRectangle(cornerRadius: 8).stroke(Color(hex: "A7F3D0"), lineWidth: 1))
+                        .clipShape(RoundedRectangle(cornerRadius: 8))
+                    }
+                    .buttonStyle(.plain)
+                }
+
+                Spacer()
+            }
+            .padding(.horizontal, 12)
             .padding(.bottom, 10)
         }
-    }
-    
-    private func adjustDate(by days: Int) {
-        if let newDate = calendar.date(byAdding: .day, value: days, to: currentDate) {
-            currentDate = newDate
+        // ── Calendar Popover (drops below header) ─────────────────────────
+        .overlay(alignment: .topLeading) {
+            if showDatePicker {
+                CalendarPickerPopover(
+                    currentDate: $viewModel.currentDate,
+                    isPresented: $showDatePicker
+                )
+                .offset(x: 12, y: 94)
+                .zIndex(100)
+                .transition(.opacity.combined(with: .scale(scale: 0.95, anchor: .topLeading)))
+            }
         }
     }
-    
-    private func formatMonthYear(_ date: Date) -> String {
-        let formatter = DateFormatter()
-        formatter.dateFormat = "MMMM yyyy"
-        return formatter.string(from: date)
+
+    private func formatDisplayDate(_ date: Date) -> String {
+        let f = DateFormatter()
+        f.dateFormat = "d MMM yyyy"
+        return f.string(from: date)
     }
-    
-    private func formatWeekday(_ date: Date) -> String {
-        let formatter = DateFormatter()
-        formatter.dateFormat = "EEE"
-        return formatter.string(from: date).uppercased()
+}
+
+// MARK: - Calendar Picker Popover
+// Matches DatePicker.tsx exactly
+struct CalendarPickerPopover: View {
+    @Binding var currentDate: Date
+    @Binding var isPresented: Bool
+
+    @State private var viewMonth: Date
+
+    private let calendar = Calendar.current
+
+    init(currentDate: Binding<Date>, isPresented: Binding<Bool>) {
+        _currentDate = currentDate
+        _isPresented = isPresented
+        _viewMonth = State(initialValue: currentDate.wrappedValue)
+    }
+
+    var body: some View {
+        VStack(spacing: 0) {
+            // Month navigation
+            HStack {
+                Button {
+                    viewMonth = calendar.date(byAdding: .month, value: -1, to: viewMonth)!
+                } label: {
+                    Image(systemName: "chevron.left")
+                        .font(.system(size: 16, weight: .semibold))
+                        .foregroundColor(Color.slate600)
+                        .padding(8)
+                        .background(Color.slate100.opacity(0))
+                        .contentShape(Rectangle())
+                }
+
+                Spacer()
+                Text(monthYearString(viewMonth))
+                    .font(.system(size: 14, weight: .bold))
+                    .foregroundColor(Color.slate800)
+                Spacer()
+
+                Button {
+                    viewMonth = calendar.date(byAdding: .month, value: 1, to: viewMonth)!
+                } label: {
+                    Image(systemName: "chevron.right")
+                        .font(.system(size: 16, weight: .semibold))
+                        .foregroundColor(Color.slate600)
+                        .padding(8)
+                        .contentShape(Rectangle())
+                }
+            }
+            .padding(.horizontal, 4)
+            .padding(.top, 10)
+            .padding(.bottom, 6)
+
+            // Day-of-week headers
+            let daySymbols = ["Mo", "Tu", "We", "Th", "Fr", "Sa", "Su"]
+            HStack(spacing: 0) {
+                ForEach(daySymbols, id: \.self) { sym in
+                    Text(sym)
+                        .font(.system(size: 10, weight: .bold))
+                        .foregroundColor(Color.slate400)
+                        .frame(maxWidth: .infinity)
+                        .textCase(.uppercase)
+                }
+            }
+            .padding(.horizontal, 8)
+            .padding(.bottom, 4)
+
+            // Days grid
+            let days = buildDays()
+            let columns = Array(repeating: GridItem(.flexible(), spacing: 2), count: 7)
+            LazyVGrid(columns: columns, spacing: 2) {
+                ForEach(Array(days.enumerated()), id: \.offset) { _, day in
+                    if let day = day {
+                        let isSelected = calendar.isDate(day, inSameDayAs: currentDate)
+                        let isToday = calendar.isDateInToday(day)
+                        Button {
+                            currentDate = day
+                            isPresented = false
+                        } label: {
+                            Text("\(calendar.component(.day, from: day))")
+                                .font(.system(size: 13, weight: isSelected ? .semibold : .regular))
+                                .frame(maxWidth: .infinity)
+                                .aspectRatio(1, contentMode: .fit)
+                                .background(
+                                    RoundedRectangle(cornerRadius: 6)
+                                        .fill(isSelected ? Color.appPrimary : Color.clear)
+                                )
+                                .overlay(
+                                    RoundedRectangle(cornerRadius: 6)
+                                        .stroke(isToday && !isSelected ? Color.appPrimary : Color.clear, lineWidth: 1)
+                                )
+                                .foregroundColor(isSelected ? .white : isToday ? Color.appPrimary : Color.slate700)
+                        }
+                        .buttonStyle(.plain)
+                    } else {
+                        Color.clear.aspectRatio(1, contentMode: .fit)
+                    }
+                }
+            }
+            .padding(.horizontal, 8)
+            .padding(.bottom, 8)
+
+            // Today button footer
+            Divider().background(Color.appBorder)
+            Button {
+                currentDate = Date()
+                viewMonth = Date()
+                isPresented = false
+            } label: {
+                Text("Today")
+                    .font(.system(size: 13, weight: .semibold))
+                    .foregroundColor(.appPrimary)
+                    .frame(maxWidth: .infinity)
+                    .padding(.vertical, 10)
+            }
+            .background(Color.slate50)
+        }
+        .frame(width: 280)
+        .background(Color.appCard)
+        .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).stroke(Color.appBorder, lineWidth: 1))
+        .shadow(color: Color.black.opacity(0.12), radius: 20, x: 0, y: 8)
+    }
+
+    private func monthYearString(_ date: Date) -> String {
+        let f = DateFormatter()
+        f.dateFormat = "MMMM yyyy"
+        return f.string(from: date)
+    }
+
+    private func buildDays() -> [Date?] {
+        let year = calendar.component(.year, from: viewMonth)
+        let month = calendar.component(.month, from: viewMonth)
+        let firstDay = calendar.date(from: DateComponents(year: year, month: month, day: 1))!
+        let daysInMonth = calendar.range(of: .day, in: .month, for: firstDay)!.count
+        // Monday-first weekday offset
+        var weekday = calendar.component(.weekday, from: firstDay) - 2
+        if weekday < 0 { weekday = 6 }
+
+        var days: [Date?] = Array(repeating: nil, count: weekday)
+        for d in 1...daysInMonth {
+            days.append(calendar.date(from: DateComponents(year: year, month: month, day: d)))
+        }
+        return days
     }
 }
 
@@ -246,65 +391,62 @@ struct AgendaItem: Identifiable {
     let blockedSlot: BlockedSlot?
 }
 
-// MARK: - Modern Chronological Timeline List View
+// MARK: - Agenda List View
 struct AgendaListView: View {
     @ObservedObject var viewModel: DashboardViewModel
-    
+
     var body: some View {
         ScrollView {
             LazyVStack(spacing: 0) {
-                let agendaItems = getAgendaItems()
-                
-                if agendaItems.isEmpty {
+                let items = buildAgendaItems()
+
+                if items.isEmpty {
                     VStack(spacing: 16) {
                         Image(systemName: "calendar.badge.clock")
                             .font(.system(size: 48))
-                            .foregroundColor(Color(hex: "D4A5B2").opacity(0.3))
+                            .foregroundColor(Color.appAccent.opacity(0.3))
                         Text("No schedule for this day")
                             .font(.system(size: 15, weight: .bold))
-                            .foregroundColor(Color(hex: "2D1B24").opacity(0.4))
+                            .foregroundColor(Color.appForeground.opacity(0.4))
                     }
                     .padding(.top, 80)
                 } else {
-                    ForEach(Array(agendaItems.enumerated()), id: \.element.id) { index, item in
+                    ForEach(Array(items.enumerated()), id: \.element.id) { index, item in
                         HStack(alignment: .top, spacing: 0) {
-                            // Timeline clock left-side labels
+                            // Time column
                             VStack(alignment: .trailing, spacing: 2) {
                                 Text(formatTime(item.startTime))
                                     .font(.system(size: 14, weight: .black))
-                                    .foregroundColor(Color(hex: "2D1B24"))
-                                
+                                    .foregroundColor(.appForeground)
                                 if let appt = item.appointment {
                                     Text(formatTime(appt.endTime))
                                         .font(.system(size: 10, weight: .bold))
-                                        .foregroundColor(Color(hex: "2D1B24").opacity(0.4))
+                                        .foregroundColor(Color.appForeground.opacity(0.4))
                                 } else if let block = item.blockedSlot {
                                     Text(formatTime(block.endTime))
                                         .font(.system(size: 10, weight: .bold))
-                                        .foregroundColor(Color(hex: "2D1B24").opacity(0.4))
+                                        .foregroundColor(Color.appForeground.opacity(0.4))
                                 }
                             }
                             .frame(width: 52, alignment: .trailing)
                             .padding(.trailing, 12)
-                            
-                            // Vertical Timeline line with node bullet dot
+
+                            // Timeline dot + line
                             VStack(spacing: 0) {
                                 Circle()
                                     .fill(statusColor(for: item))
                                     .frame(width: 10, height: 10)
-                                    .background(Circle().fill(Color.white).frame(width: 14, height: 14))
-                                
-                                // Clean line separator connecting node bullets
-                                if index < agendaItems.count - 1 {
+                                    .background(Circle().fill(Color.appCard).frame(width: 14, height: 14))
+                                if index < items.count - 1 {
                                     Rectangle()
-                                        .fill(Color(hex: "F2E9EB"))
+                                        .fill(Color.appBorder)
                                         .frame(width: 2)
                                         .frame(maxHeight: .infinity)
                                 }
                             }
                             .frame(width: 16)
-                            
-                            // Elegant pastel card content
+
+                            // Card
                             Button {
                                 if let appt = item.appointment {
                                     viewModel.selectedAppointment = appt
@@ -312,11 +454,11 @@ struct AgendaListView: View {
                                     viewModel.selectedBlockedSlot = block
                                 }
                             } label: {
-                                ModernAgendaCard(item: item, statusColor: statusColor(for: item))
+                                AgendaCard(item: item)
                             }
-                            .buttonStyle(PlainButtonStyle())
+                            .buttonStyle(.plain)
                             .padding(.leading, 12)
-                            .padding(.bottom, index < agendaItems.count - 1 ? 20 : 0)
+                            .padding(.bottom, index < items.count - 1 ? 20 : 0)
                         }
                     }
                 }
@@ -325,8 +467,8 @@ struct AgendaListView: View {
             .padding(.vertical, 24)
         }
     }
-    
-    private func getAgendaItems() -> [AgendaItem] {
+
+    private func buildAgendaItems() -> [AgendaItem] {
         var items: [AgendaItem] = []
         for appt in viewModel.filteredAppointments {
             items.append(AgendaItem(id: appt.id, startTime: appt.startTime, appointment: appt, blockedSlot: nil))
@@ -334,539 +476,503 @@ struct AgendaListView: View {
         for block in viewModel.blockedSlots {
             items.append(AgendaItem(id: block.id, startTime: block.startTime, appointment: nil, blockedSlot: block))
         }
-        return items.sorted(by: { $0.startTime < $1.startTime })
+        return items.sorted { $0.startTime < $1.startTime }
     }
-    
+
     private func statusColor(for item: AgendaItem) -> Color {
-        if let appt = item.appointment {
-            switch appt.status {
-            case .pending: return Color.orange
-            case .confirmed: return Color(hex: "936674") // Brand rosewood primary
-            case .completed: return Color.blue
-            case .cancelled: return Color.gray
-            case .noShow: return Color.red
-            }
-        }
-        return Color(hex: "475569") // Blocked slot slate
+        if let appt = item.appointment { return appt.status.color }
+        return Color.slate600
     }
-    
+
     private func formatTime(_ date: Date) -> String {
-        let formatter = DateFormatter()
-        formatter.dateFormat = "HH:mm"
-        return formatter.string(from: date)
+        let f = DateFormatter(); f.dateFormat = "HH:mm"; return f.string(from: date)
     }
 }
 
-// MARK: - Modern Agenda Card View (Google Calendar Style)
-struct ModernAgendaCard: View {
+// MARK: - Agenda Card (web-aligned)
+struct AgendaCard: View {
     let item: AgendaItem
-    let statusColor: Color
-    
+
     var body: some View {
         HStack(spacing: 0) {
-            // Solid leading accent indicator bar
+            // Left accent bar — employee color for appointments, slate for blocks
             Rectangle()
-                .fill(statusColor)
+                .fill(accentColor)
                 .frame(width: 4)
-            
+
             VStack(alignment: .leading, spacing: 6) {
                 if let appt = item.appointment {
                     HStack {
                         Text(appt.customerName ?? "Walk-in")
                             .font(.system(size: 15, weight: .bold))
-                            .foregroundColor(Color(hex: "2D1B24"))
+                            .foregroundColor(.appForeground)
                         Spacer()
-                        
+                        // Status badge
                         Text(appt.status.rawValue.uppercased())
                             .font(.system(size: 8, weight: .black))
                             .padding(.horizontal, 6)
-                            .padding(.vertical, 2.5)
-                            .background(statusColor.opacity(0.12))
-                            .foregroundColor(statusColor)
-                            .cornerRadius(4)
+                            .padding(.vertical, 3)
+                            .background(appt.status.bgColor)
+                            .foregroundColor(appt.status.color)
+                            .clipShape(RoundedRectangle(cornerRadius: 4))
                     }
-                    
-                    HStack {
-                        Text(appt.services?.joined(separator: ", ") ?? "No service")
-                            .font(.system(size: 12, weight: .medium))
-                            .foregroundColor(Color(hex: "2D1B24").opacity(0.6))
-                            .lineLimit(1)
-                        Spacer()
-                        
-                        if let price = appt.totalPrice {
-                            Text("€\(String(format: "%.2f", price))")
-                                .font(.system(size: 12, weight: .bold))
-                                .foregroundColor(Color(hex: "936674"))
+
+                    if let services = appt.services, !services.isEmpty {
+                        HStack(spacing: 6) {
+                            ForEach(services.prefix(3), id: \.self) { svc in
+                                Text(svc)
+                                    .font(.system(size: 11, weight: .medium))
+                                    .foregroundColor(Color.slate600)
+                                    .lineLimit(1)
+                            }
+                        }
+                    }
+
+                    HStack(spacing: 12) {
+                        if let phone = appt.customerPhone {
+                            HStack(spacing: 4) {
+                                Image(systemName: "phone.fill")
+                                    .font(.system(size: 9))
+                                    .foregroundColor(Color.slate400)
+                                Text(phone)
+                                    .font(.system(size: 11, weight: .medium))
+                                    .foregroundColor(Color.slate400)
+                            }
+                        }
+                        if let price = appt.totalPrice, price > 0 {
+                            Text(String(format: "€%.2f", price))
+                                .font(.system(size: 11, weight: .bold))
+                                .foregroundColor(Color.slate700)
+                        }
+                        if let source = appt.bookingSource {
+                            BookingSourceBadge(source: source)
                         }
                     }
                 } else if let block = item.blockedSlot {
-                    HStack {
-                        Text("Blocked Time")
-                            .font(.system(size: 15, weight: .bold))
-                            .foregroundColor(Color(hex: "2D1B24").opacity(0.7))
-                        Spacer()
-                        Image(systemName: "xmark.circle.fill")
-                            .foregroundColor(Color(hex: "2D1B24").opacity(0.3))
-                            .font(.system(size: 13))
+                    Text("BLOCKED")
+                        .font(.system(size: 11, weight: .black))
+                        .foregroundColor(Color.slate600)
+                        .textCase(.uppercase)
+                        .tracking(0.5)
+                    if let reason = block.reason, !reason.isEmpty {
+                        Text(reason)
+                            .font(.system(size: 11, weight: .medium))
+                            .foregroundColor(Color.slate500)
+                            .italic()
                     }
-                    
-                    Text(block.reason ?? "Blocked")
-                        .font(.system(size: 12, weight: .medium))
-                        .foregroundColor(Color(hex: "2D1B24").opacity(0.5))
                 }
             }
-            .padding(.vertical, 12)
-            .padding(.horizontal, 14)
+            .padding(.horizontal, 12)
+            .padding(.vertical, 10)
         }
-        .background(
-            RoundedRectangle(cornerRadius: 10)
-                .fill(cardBackgroundColor)
-        )
+        .background(cardBg)
+        .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
         .overlay(
-            RoundedRectangle(cornerRadius: 10)
-                .stroke(Color(hex: "F2E9EB"), lineWidth: 1)
+            RoundedRectangle(cornerRadius: 8, style: .continuous)
+                .stroke(cardBorder, lineWidth: 1)
         )
+        .shadow(color: Color.black.opacity(0.04), radius: 4, x: 0, y: 2)
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
-    
-    private var cardBackgroundColor: Color {
+
+    private var accentColor: Color {
         if let appt = item.appointment {
-            switch appt.status {
-            case .pending: return Color.orange.opacity(0.06)
-            case .confirmed: return Color(hex: "936674").opacity(0.06)
-            case .completed: return Color.blue.opacity(0.06)
-            case .cancelled: return Color.gray.opacity(0.06)
-            case .noShow: return Color.red.opacity(0.06)
+            if let empId = appt.employeeId {
+                return EmployeeColorPalette.color(for: empId)
             }
+            return appt.status.color
         }
-        return Color(hex: "475569").opacity(0.05)
+        return Color.slate400
+    }
+
+    private var cardBg: Color {
+        if let appt = item.appointment { return appt.status.bgColor }
+        return Color(hex: "F1F5F9").opacity(0.8)
+    }
+
+    private var cardBorder: Color {
+        if let appt = item.appointment { return appt.status.borderColor }
+        return Color.slate300
     }
 }
 
-// MARK: - Sticky Header side-by-side staff columns grid
+// MARK: - Booking Source Badge
+struct BookingSourceBadge: View {
+    let source: BookingSource
+    var body: some View {
+        HStack(spacing: 3) {
+            Image(systemName: iconName)
+                .font(.system(size: 8))
+            Text(label)
+                .font(.system(size: 8, weight: .bold))
+                .textCase(.uppercase)
+                .tracking(0.3)
+        }
+        .padding(.horizontal, 6)
+        .padding(.vertical, 2)
+        .background(bgColor)
+        .foregroundColor(fgColor)
+        .clipShape(Capsule())
+    }
+
+    private var iconName: String {
+        switch source {
+        case .ai: return "cpu.fill"
+        case .customerBooking: return "globe"
+        case .owner: return "person.fill"
+        }
+    }
+    private var label: String {
+        switch source {
+        case .ai: return "AI"
+        case .customerBooking: return "Online"
+        case .owner: return "Owner"
+        }
+    }
+    private var bgColor: Color {
+        switch source {
+        case .ai: return Color.badgeEmeraldBg
+        case .customerBooking: return Color.badgeSkyBg
+        case .owner: return Color.appMuted
+        }
+    }
+    private var fgColor: Color {
+        switch source {
+        case .ai: return Color.badgeEmeraldText
+        case .customerBooking: return Color.badgeSkyText
+        case .owner: return Color.appPrimary
+        }
+    }
+}
+
+// MARK: - Team Time Grid View
+// Column-based view matching web CalendarGrid layout
 struct TeamTimeGridView: View {
     @ObservedObject var viewModel: DashboardViewModel
     let startHour: Int
     let endHour: Int
     let pointsPerMinute: CGFloat
-    
     @Binding var selectedCellEmployeeId: UUID?
     @Binding var selectedCellTime: String?
     @Binding var isCreateSheetOpen: Bool
-    
+
+    private var timeSlots: [(hour: Int, minute: Int, totalMinutes: Int)] {
+        var slots: [(Int, Int, Int)] = []
+        for h in startHour..<endHour {
+            slots.append((h, 0, (h - startHour) * 60))
+            slots.append((h, 30, (h - startHour) * 60 + 30))
+        }
+        return slots
+    }
+
+    private let timeColumnWidth: CGFloat = 56
+    private let minColumnWidth: CGFloat = 110
+    private let headerHeight: CGFloat = 60
+
     var body: some View {
-        let hourHeight = 60.0 * pointsPerMinute
-        let gridHeight = CGFloat(endHour - startHour + 1) * hourHeight
-        let columnWidth: CGFloat = 130.0
-        let sidebarWidth: CGFloat = 52.0
-        let columnsTotalWidth = CGFloat(viewModel.employees.count) * columnWidth
-        
-        // Pinned Header & Horizontal/Vertical scroll synchronization layout
-        ScrollView(.horizontal, showsIndicators: false) {
-            VStack(alignment: .leading, spacing: 0) {
-                // STICKY COLUMN HEADERS (aligned with scrollable columns body)
+        ScrollView([.horizontal, .vertical], showsIndicators: false) {
+            ZStack(alignment: .topLeading) {
+                let totalHeight = CGFloat((endHour - startHour) * 60) * pointsPerMinute
+                let employees = viewModel.employees
+                let columnCount = max(employees.count, 1)
+                let gridWidth = timeColumnWidth + CGFloat(columnCount) * minColumnWidth
+
+                // ── Column header row (sticky via ScrollView offset trick) ──
+                VStack(spacing: 0) {
+                    HStack(spacing: 0) {
+                        // Time gutter placeholder
+                        Color.slate50
+                            .frame(width: timeColumnWidth)
+                            .overlay(Rectangle().frame(width: 1).foregroundColor(Color.slate300), alignment: .trailing)
+
+                        // Employee headers
+                        ForEach(employees) { emp in
+                            let empColor = EmployeeColorPalette.color(for: emp.id)
+                            VStack(spacing: 4) {
+                                Text(emp.name)
+                                    .font(.system(size: 10, weight: .black))
+                                    .textCase(.uppercase)
+                                    .tracking(0.3)
+                                    .foregroundColor(empColor)
+                                    .lineLimit(1)
+                                Rectangle()
+                                    .fill(empColor)
+                                    .frame(width: 24, height: 2)
+                                    .clipShape(Capsule())
+                            }
+                            .frame(width: minColumnWidth, height: headerHeight)
+                            .background(empColor.opacity(0.1))
+                            .overlay(Rectangle().frame(width: 1).foregroundColor(Color.slate300), alignment: .trailing)
+                        }
+                    }
+                    .background(Color.appCard)
+                    .overlay(Rectangle().frame(height: 1).foregroundColor(Color.appBorder), alignment: .bottom)
+
+                    Spacer()
+                }
+                .frame(width: gridWidth, height: totalHeight + headerHeight)
+
+                // ── Time gutter labels ─────────────────────────────────────
+                VStack(spacing: 0) {
+                    Color.clear.frame(height: headerHeight)
+                    ZStack(alignment: .topTrailing) {
+                        Color.slate50
+                            .overlay(Rectangle().frame(width: 1).foregroundColor(Color.slate300), alignment: .trailing)
+                        ForEach(timeSlots, id: \.totalMinutes) { slot in
+                            Group {
+                                if slot.minute == 0 {
+                                    Text(hourLabel(slot.hour))
+                                        .font(.system(size: 11, weight: .black))
+                                        .foregroundColor(Color.slate900)
+                                } else {
+                                    Text("\(slot.hour > 12 ? slot.hour - 12 : slot.hour):30")
+                                        .font(.system(size: 8, weight: .bold))
+                                        .foregroundColor(Color.slate400)
+                                }
+                            }
+                            .padding(.trailing, 6)
+                            .offset(y: CGFloat(slot.totalMinutes) * pointsPerMinute - 10)
+                        }
+                    }
+                    .frame(width: timeColumnWidth, height: totalHeight)
+                }
+                .frame(width: gridWidth, height: totalHeight + headerHeight, alignment: .topLeading)
+
+                // ── Employee columns ───────────────────────────────────────
                 HStack(spacing: 0) {
-                    // Top-Left corner empty spacer
-                    Color.clear.frame(width: sidebarWidth, height: 44)
-                    
-                    ForEach(viewModel.employees) { employee in
-                        let empColor = getEmployeeColor(for: employee.id)
-                        VStack(spacing: 4) {
-                            Text(employee.name)
-                                .font(.system(size: 13, weight: .black))
-                                .foregroundColor(empColor)
-                                .lineLimit(1)
-                            
-                            // Bottom color accent bar indicator instead of heavy headers backgrounds
-                            RoundedRectangle(cornerRadius: 2)
-                                .fill(empColor)
-                                .frame(width: 24, height: 2.5)
+                    Color.clear.frame(width: timeColumnWidth)
+
+                    ForEach(Array(employees.enumerated()), id: \.element.id) { _, emp in
+                        let empColor = EmployeeColorPalette.color(for: emp.id)
+                        let empAppts = viewModel.appointments.filter { $0.employeeId == emp.id }
+                        let empBlocks = viewModel.blockedSlots.filter {
+                            $0.employeeId == emp.id || $0.employeeId == nil
                         }
-                        .frame(width: columnWidth, height: 44)
-                        .background(Color.white)
-                        .border(Color(hex: "F2E9EB"), width: 0.5)
-                    }
-                }
-                .shadow(color: Color.black.opacity(0.015), radius: 3, x: 0, y: 2)
-                .zIndex(10)
-                
-                // VERTICALLY SCROLLABLE TIMELINE BODY
-                ScrollView(.vertical, showsIndicators: false) {
-                    HStack(alignment: .top, spacing: 0) {
-                        // 1. Time Label Column (Sidebar)
-                        VStack(spacing: 0) {
-                            ForEach(startHour...endHour, id: \.self) { hour in
-                                Text(String(format: "%02d:00", hour))
-                                    .font(.system(size: 10, weight: .bold))
-                                    .foregroundColor(Color(hex: "2D1B24").opacity(0.4))
-                                    .frame(width: sidebarWidth - 6, height: hourHeight, alignment: .topTrailing)
-                                    .padding(.trailing, 6)
-                            }
-                        }
-                        .frame(width: sidebarWidth)
-                        .padding(.top, 4) // offset for starting grid alignment
-                        
-                        // 2. Multi-Employee Column Grid area
+
                         ZStack(alignment: .topLeading) {
-                            // Faint Horizontal dividing lines (Google Calendar Style)
-                            VStack(spacing: 0) {
-                                ForEach(startHour...endHour, id: \.self) { _ in
-                                    Divider()
-                                        .background(Color(hex: "F2E9EB"))
-                                        .frame(height: hourHeight, alignment: .top)
-                                }
-                            }
-                            .frame(width: columnsTotalWidth, height: gridHeight)
-                            
-                            // Vertical column dividers
-                            HStack(spacing: 0) {
-                                ForEach(0..<viewModel.employees.count, id: \.self) { _ in
-                                    Spacer(minLength: 0)
-                                    Rectangle()
-                                        .fill(Color(hex: "F2E9EB"))
-                                        .frame(width: 1)
-                                        .frame(maxHeight: .infinity)
-                                }
-                            }
-                            .frame(width: columnsTotalWidth, height: gridHeight)
-                            
-                            // Interactive empty slot click cells
-                            HStack(spacing: 0) {
-                                ForEach(viewModel.employees) { employee in
-                                    VStack(spacing: 0) {
-                                        ForEach(startHour...endHour, id: \.self) { hour in
-                                            // Split into 30 minute cells
-                                            Color.clear
-                                                .frame(width: columnWidth, height: hourHeight / 2)
-                                                .contentShape(Rectangle())
-                                                .onTapGesture {
-                                                    selectedCellEmployeeId = employee.id
-                                                    selectedCellTime = String(format: "%02d:00", hour)
-                                                    isCreateSheetOpen = true
-                                                }
-                                            Color.clear
-                                                .frame(width: columnWidth, height: hourHeight / 2)
-                                                .contentShape(Rectangle())
-                                                .onTapGesture {
-                                                    selectedCellEmployeeId = employee.id
-                                                    selectedCellTime = String(format: "%02d:30", hour)
-                                                    isCreateSheetOpen = true
-                                                }
-                                        }
+                            // Column background + grid lines
+                            Rectangle()
+                                .fill(empColor.opacity(0.05))
+                                .overlay(Rectangle().frame(width: 1).foregroundColor(Color.slate300), alignment: .trailing)
+
+                            ForEach(timeSlots, id: \.totalMinutes) { slot in
+                                Rectangle()
+                                    .fill(Color.clear)
+                                    .frame(width: minColumnWidth, height: CGFloat(30) * pointsPerMinute)
+                                    .overlay(
+                                        Rectangle()
+                                            .frame(height: 1)
+                                            .foregroundColor(slot.minute == 0 ? Color.appBorder.opacity(0.8) : Color.appBorder.opacity(0.3))
+                                            .opacity(slot.minute == 0 ? 0.8 : 0.4),
+                                        alignment: .top
+                                    )
+                                    .offset(y: CGFloat(slot.totalMinutes) * pointsPerMinute)
+                                    .contentShape(Rectangle())
+                                    .onTapGesture {
+                                        let h = slot.hour
+                                        let m = slot.minute
+                                        selectedCellEmployeeId = emp.id
+                                        selectedCellTime = String(format: "%02d:%02d", h, m)
+                                        isCreateSheetOpen = true
                                     }
-                                }
                             }
-                            
-                            // Render overlapping appointments for each staff column
-                            HStack(spacing: 0) {
-                                ForEach(viewModel.employees) { employee in
-                                    let positionedAppts = layoutAppointments(viewModel.appointments.filter { $0.employeeId == employee.id })
-                                    
-                                    ZStack(alignment: .topLeading) {
-                                        ForEach(positionedAppts) { item in
-                                            AppointmentCell(
-                                                appt: item.appointment,
-                                                column: item.column,
-                                                totalColumns: item.totalColumns,
-                                                topOffset: calculateTopOffset(for: item.appointment.startTime),
-                                                height: calculateHeight(from: item.appointment.startTime, to: item.appointment.endTime),
-                                                colWidth: columnWidth
-                                            )
-                                            .onTapGesture {
-                                                viewModel.selectedAppointment = item.appointment
-                                            }
-                                        }
-                                    }
-                                    .frame(width: columnWidth, height: gridHeight)
-                                }
+
+                            // Blocked slots
+                            ForEach(empBlocks) { block in
+                                BlockSlotCard(block: block, startHour: startHour, ppm: pointsPerMinute, columnWidth: minColumnWidth)
+                                    .onTapGesture { viewModel.selectedBlockedSlot = block }
                             }
-                            
-                            // Render Blocked Slots overlays
-                            HStack(spacing: 0) {
-                                ForEach(viewModel.employees) { employee in
-                                    let dayBlocks = viewModel.blockedSlots.filter { $0.employeeId == employee.id || $0.employeeId == nil }
-                                    
-                                    ZStack(alignment: .topLeading) {
-                                        ForEach(dayBlocks) { block in
-                                            BlockedSlotCell(
-                                                block: block,
-                                                topOffset: calculateTopOffset(for: block.startTime),
-                                                height: calculateHeight(from: block.startTime, to: block.endTime),
-                                                colWidth: columnWidth
-                                            )
-                                            .onTapGesture {
-                                                viewModel.selectedBlockedSlot = block
-                                            }
-                                        }
-                                    }
-                                    .frame(width: columnWidth, height: gridHeight)
-                                }
+
+                            // Appointments
+                            ForEach(empAppts) { appt in
+                                AppointmentTimeCard(appt: appt, startHour: startHour, ppm: pointsPerMinute, columnWidth: minColumnWidth)
+                                    .onTapGesture { viewModel.selectedAppointment = appt }
                             }
-                            
-                            // RED CURRENT TIME INDICATOR LINE
-                            CurrentTimeLine(pointsPerMinute: pointsPerMinute, startHour: startHour)
-                                .frame(width: columnsTotalWidth)
                         }
+                        .frame(width: minColumnWidth)
+                        .frame(height: totalHeight)
+                        .offset(y: headerHeight)
+                    }
+                }
+                .frame(width: gridWidth, height: totalHeight + headerHeight, alignment: .topLeading)
+            }
+        }
+    }
+
+    private func hourLabel(_ hour: Int) -> String {
+        if hour == 12 { return "12 PM" }
+        return hour > 12 ? "\(hour - 12) PM" : "\(hour) AM"
+    }
+}
+
+// MARK: - Appointment card in time grid
+struct AppointmentTimeCard: View {
+    let appt: Appointment
+    let startHour: Int
+    let ppm: CGFloat
+    let columnWidth: CGFloat
+
+    var body: some View {
+        let top = minutesFromStart * ppm
+        let height = max(durationMinutes * ppm, 40)
+        let empColor: Color = appt.employeeId.map { EmployeeColorPalette.color(for: $0) } ?? .appPrimary
+
+        VStack(alignment: .leading, spacing: 2) {
+            // Time row
+            HStack(spacing: 3) {
+                Image(systemName: "clock")
+                    .font(.system(size: 7))
+                Text(timeRange)
+                    .font(.system(size: 9, weight: .bold))
+            }
+            .foregroundColor(Color.slate500)
+
+            // Customer name
+            Text(appt.customerName ?? "Walk-in")
+                .font(.system(size: 11, weight: .black))
+                .foregroundColor(Color.slate900)
+                .lineLimit(1)
+
+            // Services
+            if let services = appt.services, !services.isEmpty {
+                ForEach(services.prefix(2), id: \.self) { svc in
+                    HStack(spacing: 4) {
+                        // Category indicator bar — colored 4pt bar matching web
+                        Rectangle()
+                            .fill(CategoryColorPalette.color(for: svc))
+                            .frame(width: 3)
+                            .clipShape(Capsule())
+                        Text(svc)
+                            .font(.system(size: 10, weight: .bold))
+                            .foregroundColor(Color.slate600)
+                            .lineLimit(1)
                     }
                 }
             }
-        }
-    }
-    
-    // MARK: - Layout Math Helpers
-    
-    private func calculateTopOffset(for startTime: Date) -> CGFloat {
-        let calendar = Calendar.current
-        let hour = calendar.component(.hour, from: startTime)
-        let minute = calendar.component(.minute, from: startTime)
-        
-        let startMinutesFrom8AM = (hour - startHour) * 60 + minute
-        return CGFloat(startMinutesFrom8AM) * pointsPerMinute
-    }
-    
-    private func calculateHeight(from startTime: Date, to endTime: Date) -> CGFloat {
-        let durationMinutes = endTime.timeIntervalSince(startTime) / 60.0
-        return max(CGFloat(durationMinutes) * pointsPerMinute, 36.0)
-    }
-    
-    private struct PositionedAppointment: Identifiable {
-        let id: UUID
-        let appointment: Appointment
-        var column: Int
-        var totalColumns: Int
-    }
-    
-    private func layoutAppointments(_ appts: [Appointment]) -> [PositionedAppointment] {
-        if appts.isEmpty { return [] }
-        let sorted = appts.sorted(by: { $0.startTime < $1.startTime })
-        
-        var clusters: [[Appointment]] = []
-        var currentCluster: [Appointment] = []
-        var clusterEnd = Date.distantPast
-        
-        for appt in sorted {
-            if appt.startTime < clusterEnd {
-                currentCluster.append(appt)
-                if appt.endTime > clusterEnd {
-                    clusterEnd = appt.endTime
-                }
-            } else {
-                if !currentCluster.isEmpty {
-                    clusters.append(currentCluster)
-                }
-                currentCluster = [appt]
-                clusterEnd = appt.endTime
-            }
-        }
-        if !currentCluster.isEmpty {
-            clusters.append(currentCluster)
-        }
-        
-        var positioned: [PositionedAppointment] = []
-        for cluster in clusters {
-            var columns: [[Appointment]] = []
-            for appt in cluster {
-                var colIndex = columns.firstIndex { col in
-                    let last = col.last!
-                    return appt.startTime >= last.endTime
-                }
-                if let index = colIndex {
-                    columns[index].append(appt)
-                    positioned.append(PositionedAppointment(id: appt.id, appointment: appt, column: index, totalColumns: 0))
-                } else {
-                    let newIndex = columns.count
-                    columns.append([appt])
-                    positioned.append(PositionedAppointment(id: appt.id, appointment: appt, column: newIndex, totalColumns: 0))
-                }
-            }
-            for i in 0..<positioned.count {
-                if cluster.contains(where: { $0.id == positioned[i].id }) {
-                    positioned[i].totalColumns = columns.count
-                }
-            }
-        }
-        return positioned
-    }
-}
 
-// MARK: - Red Current Time Line Indicator
-struct CurrentTimeLine: View {
-    let pointsPerMinute: CGFloat
-    let startHour: Int
-    
-    @State private var currentOffset: CGFloat = -100
-    private let timer = Timer.publish(every: 60, on: .main, in: .common).autoconnect()
-    
-    var body: some View {
-        HStack(spacing: 0) {
-            // Small red circle node
-            Circle()
-                .fill(Color.red)
-                .frame(width: 6, height: 6)
-                .offset(x: -3)
-            
-            // Faint red line
-            Rectangle()
-                .fill(Color.red)
-                .frame(height: 1.5)
-        }
-        .opacity(currentOffset < 0 ? 0 : 1)
-        .offset(y: currentOffset)
-        .onAppear {
-            updateOffset()
-        }
-        .onReceive(timer) { _ in
-            updateOffset()
-        }
-    }
-    
-    private func updateOffset() {
-        let calendar = Calendar.current
-        let now = Date()
-        let hour = calendar.component(.hour, from: now)
-        let minute = calendar.component(.minute, from: now)
-        
-        if hour >= startHour && hour < 22 {
-            let minutesFrom8AM = (hour - startHour) * 60 + minute
-            currentOffset = CGFloat(minutesFrom8AM) * pointsPerMinute
-        } else {
-            currentOffset = -100
-        }
-    }
-}
-
-// MARK: - Refined Modern Grid Appointment Cell
-struct AppointmentCell: View {
-    let appt: Appointment
-    let column: Int
-    let totalColumns: Int
-    let topOffset: CGFloat
-    let height: CGFloat
-    let colWidth: CGFloat
-    
-    var body: some View {
-        let subWidth = colWidth / CGFloat(totalColumns)
-        let leftOffset = CGFloat(column) * subWidth
-        let statusCol = statusColor
-        
-        HStack(spacing: 0) {
-            // Vertical solid colored bar on the leading edge
-            Rectangle()
-                .fill(statusCol)
-                .frame(width: 3)
-            
-            VStack(alignment: .leading, spacing: 2) {
-                Text(appt.customerName ?? "Walk-in")
-                    .font(.system(size: 11, weight: .bold))
-                    .foregroundColor(Color(hex: "2D1B24"))
-                    .lineLimit(1)
-                
-                Text(appt.services?.joined(separator: ", ") ?? "No service")
-                    .font(.system(size: 9, weight: .medium))
-                    .foregroundColor(Color(hex: "2D1B24").opacity(0.5))
-                    .lineLimit(height < 50 ? 1 : 2)
+            // Price (only if tall enough)
+            if height > 70, let price = appt.totalPrice, price > 0 {
+                Spacer(minLength: 0)
+                Text(String(format: "€%.2f", price))
+                    .font(.system(size: 9, weight: .bold))
+                    .textCase(.uppercase)
+                    .tracking(0.5)
+                    .foregroundColor(Color.slate700)
             }
-            .padding(.vertical, 4)
-            .padding(.horizontal, 6)
-            
-            Spacer(minLength: 0)
         }
-        .frame(width: subWidth - 4, height: height - 4)
-        .background(
-            RoundedRectangle(cornerRadius: 6)
-                .fill(cardBackgroundColor)
-        )
+        .padding(height < 50 ? 6 : 8)
+        .frame(width: columnWidth - 4, height: height, alignment: .topLeading)
+        .background(appt.status.bgColor)
         .overlay(
             RoundedRectangle(cornerRadius: 6)
-                .stroke(Color(hex: "F2E9EB"), lineWidth: 1)
+                .stroke(appt.status == .confirmed ? empColor.opacity(0.5) : appt.status.borderColor, lineWidth: appt.status == .pending ? 1 : 1)
         )
-        .offset(x: leftOffset + 2, y: topOffset + 2)
+        .overlay(
+            // Left accent bar matching web
+            HStack {
+                Rectangle()
+                    .fill(empColor)
+                    .frame(width: 3)
+                    .clipShape(RoundedRectangle(cornerRadius: 3))
+                Spacer()
+            }
+        )
+        .clipShape(RoundedRectangle(cornerRadius: 6, style: .continuous))
+        .shadow(color: Color.black.opacity(0.05), radius: 3, x: 0, y: 2)
+        .offset(x: 2, y: top)
     }
-    
-    private var cardBackgroundColor: Color {
-        switch appt.status {
-        case .pending: return Color.orange.opacity(0.08)
-        case .confirmed: return Color(hex: "936674").opacity(0.08) // Rosewood soft tint
-        case .completed: return Color.blue.opacity(0.08)
-        case .cancelled: return Color.gray.opacity(0.08)
-        case .noShow: return Color.red.opacity(0.08)
-        }
+
+    private var minutesFromStart: CGFloat {
+        let cal = Calendar.current
+        let h = cal.component(.hour, from: appt.startTime)
+        let m = cal.component(.minute, from: appt.startTime)
+        return CGFloat((h - startHour) * 60 + m)
     }
-    
-    private var statusColor: Color {
-        switch appt.status {
-        case .pending: return Color.orange
-        case .confirmed: return Color(hex: "936674")
-        case .completed: return Color.blue
-        case .cancelled: return Color.gray
-        case .noShow: return Color.red
-        }
+
+    private var durationMinutes: CGFloat {
+        appt.endTime.timeIntervalSince(appt.startTime) / 60
     }
-    
-    private func formatTime(_ date: Date) -> String {
-        let formatter = DateFormatter()
-        formatter.dateFormat = "HH:mm"
-        return formatter.string(from: date)
+
+    private var timeRange: String {
+        let f = DateFormatter(); f.dateFormat = "HH:mm"
+        return "\(f.string(from: appt.startTime))–\(f.string(from: appt.endTime))"
     }
 }
 
-// MARK: - Refined Blocked Slot Grid Cell
-struct BlockedSlotCell: View {
+// MARK: - Blocked Slot card in time grid
+struct BlockSlotCard: View {
     let block: BlockedSlot
-    let topOffset: CGFloat
-    let height: CGFloat
-    let colWidth: CGFloat
-    
+    let startHour: Int
+    let ppm: CGFloat
+    let columnWidth: CGFloat
+
     var body: some View {
-        HStack(spacing: 0) {
-            Rectangle()
-                .fill(Color(hex: "475569"))
-                .frame(width: 3)
-            
-            VStack(alignment: .leading, spacing: 2) {
-                Text("BLOCKED")
-                    .font(.system(size: 9, weight: .black))
-                    .foregroundColor(Color(hex: "2D1B24").opacity(0.4))
-                
-                Text(block.reason ?? "Blocked")
-                    .font(.system(size: 10, weight: .bold))
-                    .foregroundColor(Color(hex: "2D1B24").opacity(0.5))
-                    .lineLimit(1)
+        let top = minutesFromStart * ppm
+        let height = max(durationMinutes * ppm, 40)
+
+        VStack(alignment: .leading, spacing: 2) {
+            HStack(spacing: 3) {
+                Image(systemName: "clock")
+                    .font(.system(size: 7))
+                Text(timeRange)
+                    .font(.system(size: 9, weight: .bold))
             }
-            .padding(.vertical, 4)
-            .padding(.horizontal, 6)
-            
-            Spacer(minLength: 0)
+            .foregroundColor(Color.slate500)
+
+            Text("BLOCKED")
+                .font(.system(size: 11, weight: .black))
+                .foregroundColor(Color.slate600)
+                .tracking(0.5)
+
+            if let reason = block.reason, !reason.isEmpty {
+                Text(reason)
+                    .font(.system(size: 10, weight: .bold))
+                    .foregroundColor(Color.slate500)
+                    .italic()
+                    .lineLimit(2)
+            }
         }
-        .frame(width: colWidth - 4, height: height - 4)
+        .padding(6)
+        .frame(width: columnWidth - 4, height: height, alignment: .topLeading)
         .background(
             ZStack {
-                Color(hex: "F2E9EB").opacity(0.6)
-                Canvas { context, size in
-                    let step: CGFloat = 16
-                    for offset in stride(from: CGFloat(-size.height), to: size.width, by: step) {
-                        var path = Path()
-                        path.move(to: CGPoint(x: offset, y: 0))
-                        path.addLine(to: CGPoint(x: offset + size.height, y: size.height))
-                        context.stroke(path, with: .color(Color(hex: "936674").opacity(0.06)), lineWidth: 1.2)
+                Color(hex: "F1F5F9").opacity(0.8)
+                // Diagonal stripe pattern matching web
+                Canvas { ctx, size in
+                    var path = Path()
+                    let step: CGFloat = 12
+                    var x: CGFloat = -size.height
+                    while x < size.width + size.height {
+                        path.move(to: CGPoint(x: x, y: 0))
+                        path.addLine(to: CGPoint(x: x + size.height, y: size.height))
+                        x += step
                     }
+                    ctx.stroke(path, with: .color(Color.slate300.opacity(0.35)), lineWidth: 1.5)
                 }
             }
         )
-        .cornerRadius(6)
         .overlay(
             RoundedRectangle(cornerRadius: 6)
-                .stroke(Color(hex: "936674").opacity(0.12), lineWidth: 1)
+                .stroke(Color.slate300, lineWidth: 1)
         )
-        .offset(x: 2, y: topOffset + 2)
+        .clipShape(RoundedRectangle(cornerRadius: 6, style: .continuous))
+        .shadow(color: Color.black.opacity(0.04), radius: 3, x: 0, y: 2)
+        .offset(x: 2, y: top)
     }
-}
 
-// Dynamic Employee Hash color loader
-func getEmployeeColor(for id: UUID) -> Color {
-    let colors = [
-        "936674", "C47B6E", "C9954A", "7A9E87", "9B7EA6",
-        "6A9DA0", "B89B72", "7A8FB5", "A07055", "D4A5B2"
-    ]
-    let index = abs(id.hashValue) % colors.count
-    return Color(hex: colors[index])
+    private var minutesFromStart: CGFloat {
+        let cal = Calendar.current
+        let h = cal.component(.hour, from: block.startTime)
+        let m = cal.component(.minute, from: block.startTime)
+        return CGFloat((h - startHour) * 60 + m)
+    }
+
+    private var durationMinutes: CGFloat {
+        block.endTime.timeIntervalSince(block.startTime) / 60
+    }
+
+    private var timeRange: String {
+        let f = DateFormatter(); f.dateFormat = "HH:mm"
+        return "\(f.string(from: block.startTime))–\(f.string(from: block.endTime))"
+    }
 }
