@@ -1,0 +1,127 @@
+/* Navigation */
+"tab.calendar" = "Calendar";
+"tab.inbox" = "Inbox";
+"tab.customers" = "Customers";
+"tab.analytics" = "Analytics";
+"tab.settings" = "Settings";
+
+/* Auth */
+"auth.welcome" = "Welcome Back";
+"auth.signIn" = "Sign In";
+"auth.signOut" = "Sign Out";
+"auth.email" = "Email";
+"auth.password" = "Password";
+"auth.appleSignIn" = "Continue with Apple";
+"auth.googleSignIn" = "Continue with Google";
+"auth.emailSignIn" = "Sign In with Email";
+"auth.verifying" = "Verifying Permissions…";
+"auth.description" = "Sign in to manage appointments, configure team shifts, and reply to client inquiries.";
+
+/* Calendar */
+"calendar.title" = "Calendar";
+"calendar.today" = "Today";
+"calendar.agenda" = "Agenda";
+"calendar.teamGrid" = "Team Grid";
+"calendar.noAppointments" = "No appointments for this day";
+"calendar.addAppointment" = "New Appointment";
+"calendar.addBlockedSlot" = "Block Time";
+
+/* Appointments */
+"appointment.confirmed" = "Confirmed";
+"appointment.completed" = "Completed";
+"appointment.cancelled" = "Cancelled";
+"appointment.pending" = "Pending";
+"appointment.noShow" = "No-Show";
+"appointment.markCompleted" = "Mark Completed";
+"appointment.markNoShow" = "Mark No-Show";
+"appointment.cancel" = "Cancel";
+"appointment.delete" = "Delete";
+"appointment.completeAll" = "Complete All Today";
+
+/* Customers */
+"customers.title" = "Customers";
+"customers.search" = "Search by name, phone, email…";
+"customers.total" = "Total";
+"customers.newThisMonth" = "New This Month";
+"customers.avgSpend" = "Avg. Spend";
+"customers.topSpender" = "Top Spender";
+"customers.allFilter" = "All";
+"customers.vipFilter" = "VIP";
+"customers.atRiskFilter" = "At-Risk";
+"customers.blacklistedFilter" = "Blacklisted";
+"customers.detail.visits" = "Visits";
+"customers.detail.spend" = "Total Spend";
+"customers.detail.noShows" = "No-Shows";
+"customers.detail.churnRisk" = "Churn Risk";
+"customers.detail.preferredService" = "Preferred Service";
+"customers.detail.history" = "Appointment History";
+
+/* Inbox */
+"inbox.title" = "Inbox";
+"inbox.noMessages" = "No messages yet";
+"inbox.typeMessage" = "Type a message…";
+"inbox.send" = "Send";
+"inbox.handoffAuto" = "Bot Mode (Auto)";
+"inbox.handoffManual" = "Manual Mode (Owner)";
+"inbox.switchMode" = "Switch Mode";
+
+/* Analytics */
+"analytics.title" = "Analytics";
+"analytics.revenue" = "Revenue";
+"analytics.appointments" = "Appointments";
+"analytics.completionRate" = "Completion Rate";
+"analytics.newCustomers" = "New Customers";
+"analytics.returningRate" = "Returning Rate";
+"analytics.avgServiceValue" = "Avg. Service Value";
+"analytics.lostRevenue" = "Lost Revenue";
+"analytics.overview" = "Overview";
+"analytics.bookings" = "Bookings";
+"analytics.customers" = "Customers";
+"analytics.team" = "Team";
+"analytics.services" = "Services";
+
+/* Team */
+"team.title" = "Team";
+"team.addMember" = "Add Team Member";
+"team.editMember" = "Edit Member";
+"team.name" = "Name";
+"team.email" = "Email";
+"team.role" = "Role";
+"team.workingHours" = "Working Hours";
+"team.delete" = "Delete";
+"team.save" = "Save";
+
+/* Services */
+"services.title" = "Services";
+"services.addService" = "Add Service";
+"services.editService" = "Edit Service";
+"services.name" = "Name";
+"services.category" = "Category";
+"services.price" = "Price";
+"services.duration" = "Duration (min)";
+"services.description" = "Description";
+"services.delete" = "Delete";
+"services.save" = "Save";
+
+/* Settings */
+"settings.title" = "Settings";
+"settings.salon" = "Salon";
+"settings.language" = "Language";
+"settings.notifications" = "Notifications";
+"settings.calendarConfig" = "Calendar Configuration";
+"settings.bufferTime" = "Buffer Time (min)";
+"settings.leadTime" = "Lead Time (hours)";
+"settings.maxAdvance" = "Max Advance (days)";
+"settings.multiEmployee" = "Multi-Employee Booking";
+
+/* Common */
+"common.save" = "Save";
+"common.cancel" = "Cancel";
+"common.delete" = "Delete";
+"common.edit" = "Edit";
+"common.add" = "Add";
+"common.done" = "Done";
+"common.error" = "Error";
+"common.retry" = "Retry";
+"common.loading" = "Loading…";
+"common.noData" = "No data available";

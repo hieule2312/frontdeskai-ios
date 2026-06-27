@@ -3,6 +3,7 @@ import UIKit
 
 struct MainTabView: View {
     @EnvironmentObject var authViewModel: AuthViewModel
+    @StateObject private var notificationService = PushNotificationService.shared
     @State private var selectedTab = 0
 
     init() {
@@ -50,6 +51,7 @@ struct MainTabView: View {
             .tabItem {
                 Label("Inbox", systemImage: "bubble.left.and.bubble.right.fill")
             }
+            .badge(notificationService.unreadCount > 0 ? notificationService.unreadCount : 0)
             .tag(1)
 
             // ── Tab 2: Customers ───────────────────────────────────────────────
@@ -83,13 +85,23 @@ struct MainTabView: View {
             .tag(4)
         }
         .accentColor(.appPrimary)
+        .onAppear {
+            if let salonId = authViewModel.selectedSalon?.id {
+                notificationService.startPolling(salonId: salonId)
+            }
+        }
+        .onDisappear {
+            notificationService.stopPolling()
+        }
     }
 }
 
 // MARK: - Settings View
 struct SettingsView: View {
     @EnvironmentObject var authViewModel: AuthViewModel
-    @State private var selectedLanguage = "en"
+    @ObservedObject private var localizationManager = LocalizationManager.shared
+    @StateObject private var notificationService = PushNotificationService.shared
+    @State private var showCalendarConfig = false
 
     var body: some View {
         ZStack {
@@ -100,7 +112,6 @@ struct SettingsView: View {
 
                     // ── Profile header ─────────────────────────────────────────
                     VStack(spacing: 12) {
-                        // Avatar
                         ZStack {
                             Circle()
                                 .fill(Color.appPrimary)
@@ -117,7 +128,6 @@ struct SettingsView: View {
                                 .foregroundColor(.appForeground)
                         }
 
-                        // Role badge
                         HStack(spacing: 4) {
                             Image(systemName: "shield.fill")
                                 .font(.system(size: 10))
@@ -139,12 +149,19 @@ struct SettingsView: View {
                         SettingsSectionHeader(title: "Management")
                         VStack(spacing: 0) {
                             NavigationLink(destination: ServicesView()) {
-                                SettingsRow(icon: "scissors", label: "Services", tint: Color(hex: "7A9E87"))
+                                SettingsRow(icon: "scissors", label: "services.title".localized, tint: Color(hex: "7A9E87"))
                             }
                             Divider().padding(.leading, 56).background(Color.appBorder)
                             NavigationLink(destination: TeamView()) {
-                                SettingsRow(icon: "person.2.fill", label: "Team", tint: Color(hex: "9B7EA6"))
+                                SettingsRow(icon: "person.2.fill", label: "team.title".localized, tint: Color(hex: "9B7EA6"))
                             }
+                            Divider().padding(.leading, 56).background(Color.appBorder)
+                            Button {
+                                showCalendarConfig = true
+                            } label: {
+                                SettingsRow(icon: "calendar.badge.clock", label: "settings.calendarConfig".localized, tint: Color(hex: "6A9DA0"))
+                            }
+                            .buttonStyle(.plain)
                         }
                         .background(Color.appCard)
                         .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
@@ -166,24 +183,54 @@ struct SettingsView: View {
                                     .font(.system(size: 15, weight: .semibold))
                                     .foregroundColor(Color(hex: "6A9DA0"))
                             }
-                            Text("Language")
+                            Text("settings.language".localized)
                                 .font(.system(size: 15, weight: .medium))
                                 .foregroundColor(.appForeground)
                             Spacer()
-                            // Language pills
                             HStack(spacing: 6) {
-                                ForEach(["en", "de", "vi"], id: \.self) { lang in
-                                    Button { selectedLanguage = lang } label: {
-                                        Text(lang.uppercased())
+                                ForEach(LocalizationManager.AppLanguage.allCases) { lang in
+                                    Button {
+                                        localizationManager.currentLanguage = lang
+                                    } label: {
+                                        Text("\(lang.flag) \(lang.rawValue.uppercased())")
                                             .font(.system(size: 11, weight: .bold))
                                             .padding(.horizontal, 10)
                                             .padding(.vertical, 5)
-                                            .background(selectedLanguage == lang ? Color.appPrimary : Color.appMuted)
-                                            .foregroundColor(selectedLanguage == lang ? .white : Color.slate500)
+                                            .background(localizationManager.currentLanguage == lang ? Color.appPrimary : Color.appMuted)
+                                            .foregroundColor(localizationManager.currentLanguage == lang ? .white : Color.slate500)
                                             .clipShape(Capsule())
                                     }
                                     .buttonStyle(.plain)
                                 }
+                            }
+                        }
+                        .padding(.horizontal, 16)
+                        .padding(.vertical, 14)
+                        
+                        Divider().padding(.leading, 56).background(Color.appBorder)
+                        
+                        // Notifications
+                        HStack(spacing: 14) {
+                            ZStack {
+                                RoundedRectangle(cornerRadius: 8)
+                                    .fill(Color(hex: "E8A838").opacity(0.12))
+                                    .frame(width: 32, height: 32)
+                                Image(systemName: "bell.fill")
+                                    .font(.system(size: 15, weight: .semibold))
+                                    .foregroundColor(Color(hex: "E8A838"))
+                            }
+                            Text("settings.notifications".localized)
+                                .font(.system(size: 15, weight: .medium))
+                                .foregroundColor(.appForeground)
+                            Spacer()
+                            if notificationService.unreadCount > 0 {
+                                Text("\(notificationService.unreadCount)")
+                                    .font(.system(size: 11, weight: .bold))
+                                    .padding(.horizontal, 8)
+                                    .padding(.vertical, 3)
+                                    .background(Color.badgeRoseBg)
+                                    .foregroundColor(.badgeRoseText)
+                                    .clipShape(Capsule())
                             }
                         }
                         .padding(.horizontal, 16)
@@ -223,7 +270,6 @@ struct SettingsView: View {
                             Divider().padding(.leading, 56).background(Color.appBorder)
                         }
 
-                        // Sign Out
                         Button {
                             authViewModel.logOut()
                         } label: {
@@ -236,7 +282,7 @@ struct SettingsView: View {
                                         .font(.system(size: 14, weight: .semibold))
                                         .foregroundColor(.badgeRoseText)
                                 }
-                                Text("Sign Out")
+                                Text("auth.signOut".localized)
                                     .font(.system(size: 15, weight: .bold))
                                     .foregroundColor(.badgeRoseText)
                                 Spacer()
@@ -254,8 +300,17 @@ struct SettingsView: View {
                 }
             }
         }
-        .navigationTitle("Settings")
+        .navigationTitle("settings.title".localized)
         .navigationBarTitleDisplayMode(.inline)
+        .sheet(isPresented: $showCalendarConfig) {
+            CalendarConfigView()
+                .environmentObject(authViewModel)
+        }
+        .onAppear {
+            if let salonId = authViewModel.selectedSalon?.id {
+                notificationService.startPolling(salonId: salonId)
+            }
+        }
     }
 
     private var avatarLetter: String {

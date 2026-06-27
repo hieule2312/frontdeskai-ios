@@ -1,0 +1,127 @@
+/* Navigation */
+"tab.calendar" = "Lịch";
+"tab.inbox" = "Hộp thư";
+"tab.customers" = "Khách hàng";
+"tab.analytics" = "Phân tích";
+"tab.settings" = "Cài đặt";
+
+/* Auth */
+"auth.welcome" = "Chào mừng trở lại";
+"auth.signIn" = "Đăng nhập";
+"auth.signOut" = "Đăng xuất";
+"auth.email" = "Email";
+"auth.password" = "Mật khẩu";
+"auth.appleSignIn" = "Tiếp tục với Apple";
+"auth.googleSignIn" = "Tiếp tục với Google";
+"auth.emailSignIn" = "Đăng nhập bằng Email";
+"auth.verifying" = "Đang xác minh quyền…";
+"auth.description" = "Đăng nhập để quản lý lịch hẹn, cấu hình ca làm việc và trả lời yêu cầu của khách hàng.";
+
+/* Calendar */
+"calendar.title" = "Lịch";
+"calendar.today" = "Hôm nay";
+"calendar.agenda" = "Lịch trình";
+"calendar.teamGrid" = "Lưới nhóm";
+"calendar.noAppointments" = "Không có lịch hẹn cho ngày này";
+"calendar.addAppointment" = "Thêm lịch hẹn";
+"calendar.addBlockedSlot" = "Chặn thời gian";
+
+/* Appointments */
+"appointment.confirmed" = "Đã xác nhận";
+"appointment.completed" = "Hoàn thành";
+"appointment.cancelled" = "Đã hủy";
+"appointment.pending" = "Đang chờ";
+"appointment.noShow" = "Vắng mặt";
+"appointment.markCompleted" = "Đánh dấu hoàn thành";
+"appointment.markNoShow" = "Đánh dấu vắng mặt";
+"appointment.cancel" = "Hủy";
+"appointment.delete" = "Xóa";
+"appointment.completeAll" = "Hoàn thành tất cả hôm nay";
+
+/* Customers */
+"customers.title" = "Khách hàng";
+"customers.search" = "Tìm theo tên, điện thoại, email…";
+"customers.total" = "Tổng số";
+"customers.newThisMonth" = "Mới tháng này";
+"customers.avgSpend" = "Chi tiêu TB";
+"customers.topSpender" = "Chi tiêu nhiều nhất";
+"customers.allFilter" = "Tất cả";
+"customers.vipFilter" = "VIP";
+"customers.atRiskFilter" = "Có nguy cơ";
+"customers.blacklistedFilter" = "Danh sách đen";
+"customers.detail.visits" = "Lượt đến";
+"customers.detail.spend" = "Tổng chi tiêu";
+"customers.detail.noShows" = "Vắng mặt";
+"customers.detail.churnRisk" = "Nguy cơ rời bỏ";
+"customers.detail.preferredService" = "Dịch vụ ưa thích";
+"customers.detail.history" = "Lịch sử hẹn";
+
+/* Inbox */
+"inbox.title" = "Hộp thư";
+"inbox.noMessages" = "Chưa có tin nhắn";
+"inbox.typeMessage" = "Nhập tin nhắn…";
+"inbox.send" = "Gửi";
+"inbox.handoffAuto" = "Chế độ Bot (Tự động)";
+"inbox.handoffManual" = "Chế độ thủ công (Chủ)";
+"inbox.switchMode" = "Chuyển chế độ";
+
+/* Analytics */
+"analytics.title" = "Phân tích";
+"analytics.revenue" = "Doanh thu";
+"analytics.appointments" = "Lịch hẹn";
+"analytics.completionRate" = "Tỷ lệ hoàn thành";
+"analytics.newCustomers" = "Khách mới";
+"analytics.returningRate" = "Tỷ lệ quay lại";
+"analytics.avgServiceValue" = "Giá trị dịch vụ TB";
+"analytics.lostRevenue" = "Doanh thu mất";
+"analytics.overview" = "Tổng quan";
+"analytics.bookings" = "Đặt lịch";
+"analytics.customers" = "Khách hàng";
+"analytics.team" = "Nhóm";
+"analytics.services" = "Dịch vụ";
+
+/* Team */
+"team.title" = "Nhóm";
+"team.addMember" = "Thêm thành viên";
+"team.editMember" = "Sửa thành viên";
+"team.name" = "Tên";
+"team.email" = "Email";
+"team.role" = "Vai trò";
+"team.workingHours" = "Giờ làm việc";
+"team.delete" = "Xóa";
+"team.save" = "Lưu";
+
+/* Services */
+"services.title" = "Dịch vụ";
+"services.addService" = "Thêm dịch vụ";
+"services.editService" = "Sửa dịch vụ";
+"services.name" = "Tên";
+"services.category" = "Danh mục";
+"services.price" = "Giá";
+"services.duration" = "Thời lượng (phút)";
+"services.description" = "Mô tả";
+"services.delete" = "Xóa";
+"services.save" = "Lưu";
+
+/* Settings */
+"settings.title" = "Cài đặt";
+"settings.salon" = "Salon";
+"settings.language" = "Ngôn ngữ";
+"settings.notifications" = "Thông báo";
+"settings.calendarConfig" = "Cấu hình lịch";
+"settings.bufferTime" = "Thời gian đệm (phút)";
+"settings.leadTime" = "Thời gian trước (giờ)";
+"settings.maxAdvance" = "Đặt trước tối đa (ngày)";
+"settings.multiEmployee" = "Đặt nhiều nhân viên";
+
+/* Common */
+"common.save" = "Lưu";
+"common.cancel" = "Hủy";
+"common.delete" = "Xóa";
+"common.edit" = "Sửa";
+"common.add" = "Thêm";
+"common.done" = "Xong";
+"common.error" = "Lỗi";
+"common.retry" = "Thử lại";
+"common.loading" = "Đang tải…";
+"common.noData" = "Không có dữ liệu";

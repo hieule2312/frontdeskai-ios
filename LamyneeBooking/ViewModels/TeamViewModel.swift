@@ -50,27 +50,18 @@ class TeamViewModel: ObservableObject {
         formError = nil
 
         do {
-            struct Payload: Encodable {
-                let salon_id: String
-                let name: String
-                let email: String?
-                let role: String
-                let working_hours: [String: OpeningPeriod]
-            }
-            let payload = Payload(
-                salon_id: salonId.uuidString,
+            let payload = CreateEmployeePayload(
+                salonId: salonId,
                 name: formName.trimmingCharacters(in: .whitespaces),
                 email: formEmail.isEmpty ? nil : formEmail.trimmingCharacters(in: .whitespaces),
                 role: formRole,
-                working_hours: formWorkingHours
+                workingHours: formWorkingHours
             )
 
             if let editing = selectedEmployee {
-                // Note: Employee update and insert will need to be implemented in LamyneeAPIService
-                print("Employee save functionality not yet implemented in LamyneeAPIService")
+                _ = try await apiService.updateEmployee(id: editing.id, payload: payload)
             } else {
-                // Note: Employee insert will need to be implemented in LamyneeAPIService
-                print("Employee insert functionality not yet implemented in LamyneeAPIService")
+                _ = try await apiService.createEmployee(payload)
             }
             await load(salonId: salonId)
             isAddSheetOpen = false
@@ -84,8 +75,7 @@ class TeamViewModel: ObservableObject {
 
     func deleteEmployee(_ employee: Employee, salonId: UUID) async {
         do {
-            // Note: Employee deletion will need to be implemented in LamyneeAPIService
-            print("Employee deletion functionality not yet implemented in LamyneeAPIService")
+            try await apiService.deleteEmployee(id: employee.id)
             employees.removeAll { $0.id == employee.id }
         } catch {
             loadError = error.localizedDescription

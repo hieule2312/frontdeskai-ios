@@ -12,6 +12,8 @@ struct CustomerDetailView: View {
     @State private var editingNotes: String = ""
     @State private var activeField: String? = nil
     @State private var isSaving = false
+    @State private var appointmentHistory: [CustomerAppointmentRecord] = []
+    @State private var isLoadingHistory = false
 
     var current: CustomerRow { viewModel.rows.first(where: { $0.id == row.id }) ?? row }
 
@@ -141,6 +143,62 @@ struct CustomerDetailView: View {
                             .padding(.horizontal, 16)
                             .padding(.vertical, 12)
                         }
+
+                        // ── Appointment History ──────────────────────────────
+                        sectionCard {
+                            HStack(spacing: 10) {
+                                Image(systemName: "clock.arrow.circlepath")
+                                    .font(.system(size: 14, weight: .semibold))
+                                    .foregroundColor(.appPrimary)
+                                Text("customers.detail.history".localized)
+                                    .font(.system(size: 15, weight: .bold))
+                                    .foregroundColor(.appForeground)
+                                Spacer()
+                                if isLoadingHistory {
+                                    ProgressView().scaleEffect(0.7)
+                                }
+                            }
+                            .padding(.horizontal, 16)
+                            .padding(.vertical, 12)
+                            
+                            if appointmentHistory.isEmpty && !isLoadingHistory {
+                                Text("No appointment history")
+                                    .font(.system(size: 13, weight: .medium))
+                                    .foregroundColor(Color.slate400)
+                                    .padding(.horizontal, 16)
+                                    .padding(.bottom, 12)
+                            } else {
+                                ForEach(appointmentHistory.prefix(10)) { appt in
+                                    Divider().background(Color.appBorder).padding(.leading, 16)
+                                    HStack(spacing: 10) {
+                                        VStack(alignment: .leading, spacing: 2) {
+                                            Text(appt.services.map { $0.name }.joined(separator: ", "))
+                                                .font(.system(size: 13, weight: .semibold))
+                                                .foregroundColor(.appForeground)
+                                                .lineLimit(1)
+                                            Text(formatAppointmentDate(appt.startTime))
+                                                .font(.system(size: 11, weight: .medium))
+                                                .foregroundColor(Color.slate400)
+                                        }
+                                        Spacer()
+                                        VStack(alignment: .trailing, spacing: 2) {
+                                            Text(String(format: "€%.0f", appt.totalPrice))
+                                                .font(.system(size: 13, weight: .bold))
+                                                .foregroundColor(.appForeground)
+                                            Text(appt.status.capitalized)
+                                                .font(.system(size: 10, weight: .bold))
+                                                .padding(.horizontal, 6)
+                                                .padding(.vertical, 2)
+                                                .background(statusColor(appt.status).opacity(0.12))
+                                                .foregroundColor(statusColor(appt.status))
+                                                .clipShape(Capsule())
+                                        }
+                                    }
+                                    .padding(.horizontal, 16)
+                                    .padding(.vertical, 8)
+                                }
+                            }
+                        }
                         .padding(.bottom, 40)
                     }
                 }
@@ -153,6 +211,40 @@ struct CustomerDetailView: View {
                         .foregroundColor(.appPrimary)
                 }
             }
+            .task {
+                await loadAppointmentHistory()
+            }
+        }
+    }
+    
+    private func loadAppointmentHistory() async {
+        isLoadingHistory = true
+        if let detail = try? await LamyneeAPIService.shared.fetchCustomerDetail(id: row.id) {
+            appointmentHistory = detail.appointments
+        }
+        isLoadingHistory = false
+    }
+    
+    private func formatAppointmentDate(_ dateStr: String) -> String {
+        let isoFmt = ISO8601DateFormatter()
+        isoFmt.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
+        guard let date = isoFmt.date(from: dateStr) ?? ISO8601DateFormatter().date(from: dateStr) else {
+            return dateStr
+        }
+        let df = DateFormatter()
+        df.dateStyle = .medium
+        df.timeStyle = .short
+        return df.string(from: date)
+    }
+    
+    private func statusColor(_ status: String) -> Color {
+        switch status {
+        case "completed": return Color.badgeEmeraldText
+        case "confirmed": return Color.badgeEmeraldText
+        case "cancelled": return Color.badgeRoseText
+        case "no_show": return Color.slate500
+        case "pending": return Color.badgeAmberText
+        default: return Color.slate400
         }
     }
 

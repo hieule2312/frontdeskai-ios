@@ -1,0 +1,127 @@
+/* Navigation */
+"tab.calendar" = "Kalender";
+"tab.inbox" = "Posteingang";
+"tab.customers" = "Kunden";
+"tab.analytics" = "Analysen";
+"tab.settings" = "Einstellungen";
+
+/* Auth */
+"auth.welcome" = "Willkommen zurück";
+"auth.signIn" = "Anmelden";
+"auth.signOut" = "Abmelden";
+"auth.email" = "E-Mail";
+"auth.password" = "Passwort";
+"auth.appleSignIn" = "Mit Apple fortfahren";
+"auth.googleSignIn" = "Mit Google fortfahren";
+"auth.emailSignIn" = "Mit E-Mail anmelden";
+"auth.verifying" = "Berechtigungen werden überprüft…";
+"auth.description" = "Melden Sie sich an, um Termine zu verwalten, Teamschichten zu konfigurieren und auf Kundenanfragen zu antworten.";
+
+/* Calendar */
+"calendar.title" = "Kalender";
+"calendar.today" = "Heute";
+"calendar.agenda" = "Agenda";
+"calendar.teamGrid" = "Teamübersicht";
+"calendar.noAppointments" = "Keine Termine für diesen Tag";
+"calendar.addAppointment" = "Neuer Termin";
+"calendar.addBlockedSlot" = "Zeit blockieren";
+
+/* Appointments */
+"appointment.confirmed" = "Bestätigt";
+"appointment.completed" = "Abgeschlossen";
+"appointment.cancelled" = "Storniert";
+"appointment.pending" = "Ausstehend";
+"appointment.noShow" = "Nicht erschienen";
+"appointment.markCompleted" = "Als erledigt markieren";
+"appointment.markNoShow" = "Als nicht erschienen markieren";
+"appointment.cancel" = "Stornieren";
+"appointment.delete" = "Löschen";
+"appointment.completeAll" = "Alle heute abschließen";
+
+/* Customers */
+"customers.title" = "Kunden";
+"customers.search" = "Nach Name, Telefon, E-Mail suchen…";
+"customers.total" = "Gesamt";
+"customers.newThisMonth" = "Neu diesen Monat";
+"customers.avgSpend" = "Durchschn. Ausgaben";
+"customers.topSpender" = "Top-Ausgeber";
+"customers.allFilter" = "Alle";
+"customers.vipFilter" = "VIP";
+"customers.atRiskFilter" = "Gefährdet";
+"customers.blacklistedFilter" = "Gesperrt";
+"customers.detail.visits" = "Besuche";
+"customers.detail.spend" = "Gesamtausgaben";
+"customers.detail.noShows" = "Nicht erschienen";
+"customers.detail.churnRisk" = "Abwanderungsrisiko";
+"customers.detail.preferredService" = "Bevorzugter Service";
+"customers.detail.history" = "Terminverlauf";
+
+/* Inbox */
+"inbox.title" = "Posteingang";
+"inbox.noMessages" = "Noch keine Nachrichten";
+"inbox.typeMessage" = "Nachricht eingeben…";
+"inbox.send" = "Senden";
+"inbox.handoffAuto" = "Bot-Modus (Auto)";
+"inbox.handoffManual" = "Manueller Modus (Inhaber)";
+"inbox.switchMode" = "Modus wechseln";
+
+/* Analytics */
+"analytics.title" = "Analysen";
+"analytics.revenue" = "Umsatz";
+"analytics.appointments" = "Termine";
+"analytics.completionRate" = "Abschlussrate";
+"analytics.newCustomers" = "Neue Kunden";
+"analytics.returningRate" = "Rückkehrrate";
+"analytics.avgServiceValue" = "Durchschn. Servicewert";
+"analytics.lostRevenue" = "Verlorener Umsatz";
+"analytics.overview" = "Übersicht";
+"analytics.bookings" = "Buchungen";
+"analytics.customers" = "Kunden";
+"analytics.team" = "Team";
+"analytics.services" = "Services";
+
+/* Team */
+"team.title" = "Team";
+"team.addMember" = "Teammitglied hinzufügen";
+"team.editMember" = "Mitglied bearbeiten";
+"team.name" = "Name";
+"team.email" = "E-Mail";
+"team.role" = "Rolle";
+"team.workingHours" = "Arbeitszeiten";
+"team.delete" = "Löschen";
+"team.save" = "Speichern";
+
+/* Services */
+"services.title" = "Services";
+"services.addService" = "Service hinzufügen";
+"services.editService" = "Service bearbeiten";
+"services.name" = "Name";
+"services.category" = "Kategorie";
+"services.price" = "Preis";
+"services.duration" = "Dauer (Min.)";
+"services.description" = "Beschreibung";
+"services.delete" = "Löschen";
+"services.save" = "Speichern";
+
+/* Settings */
+"settings.title" = "Einstellungen";
+"settings.salon" = "Salon";
+"settings.language" = "Sprache";
+"settings.notifications" = "Benachrichtigungen";
+"settings.calendarConfig" = "Kalender-Konfiguration";
+"settings.bufferTime" = "Pufferzeit (Min.)";
+"settings.leadTime" = "Vorlaufzeit (Stunden)";
+"settings.maxAdvance" = "Max. Vorausbuchung (Tage)";
+"settings.multiEmployee" = "Mehrfach-Mitarbeiter-Buchung";
+
+/* Common */
+"common.save" = "Speichern";
+"common.cancel" = "Abbrechen";
+"common.delete" = "Löschen";
+"common.edit" = "Bearbeiten";
+"common.add" = "Hinzufügen";
+"common.done" = "Fertig";
+"common.error" = "Fehler";
+"common.retry" = "Erneut versuchen";
+"common.loading" = "Laden…";
+"common.noData" = "Keine Daten verfügbar";

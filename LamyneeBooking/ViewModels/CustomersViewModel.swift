@@ -80,14 +80,12 @@ class CustomersViewModel: ObservableObject {
 
     var filtered: [CustomerRow] {
         var result = rows
-        // Filter
         switch activeFilter {
         case .all: break
         case .vip: result = result.filter { $0.totalVisits >= 5 || $0.totalSpend >= 200 }
         case .atRisk: result = result.filter { $0.churnRisk == .high || $0.churnRisk == .medium }
         case .blacklisted: result = result.filter { $0.isBlacklisted }
         }
-        // Search
         let q = searchText.lowercased().trimmingCharacters(in: .whitespaces)
         if !q.isEmpty {
             result = result.filter {
@@ -96,7 +94,6 @@ class CustomersViewModel: ObservableObject {
                 ($0.email ?? "").lowercased().contains(q)
             }
         }
-        // Sort
         switch activeSort {
         case .lastVisit: result.sort { ($0.lastVisit ?? .distantPast) > ($1.lastVisit ?? .distantPast) }
         case .name: result.sort { $0.name < $1.name }
@@ -110,55 +107,44 @@ class CustomersViewModel: ObservableObject {
         isLoading = true
         loadError = nil
         do {
-            // Fetch customers with their appointments for analytics
-            struct RawCustomer: Codable {
-                let id: UUID
-                let name: String?
-                let phoneNumber: String
-                let email: String?
-                let birthday: String?
-                let isBlacklisted: Bool
-                let notes: String?
-                let createdAt: Date
-                var aiHandoffMode: AIHandoffMode
-                let appointments: [RawAppt]?
-
-                enum CodingKeys: String, CodingKey {
-                    case id, name, email, birthday, notes, appointments
-                    case phoneNumber = "phone_number"
-                    case isBlacklisted = "is_blacklisted"
-                    case createdAt = "created_at"
-                    case aiHandoffMode = "ai_handoff_mode"
-                }
-            }
-            struct RawAppt: Codable {
-                let startTime: Date
-                let status: String
-                let totalPrice: Double?
-                let appointmentServices: [RawSvc]?
-
-                enum CodingKeys: String, CodingKey {
-                    case status
-                    case startTime = "start_time"
-                    case totalPrice = "total_price"
-                    case appointmentServices = "appointment_services"
-                }
-            }
-            struct RawSvc: Codable {
-                let services: RawSvcName?
-                struct RawSvcName: Codable { let name: String }
-                enum CodingKeys: String, CodingKey { case services }
-            }
-
-            // Note: Customer data with appointments will need to be implemented in LamyneeAPIService
-            // For now, we'll fetch basic customer data
             let customers = try await apiService.fetchCustomers(salonId: salonId)
             
-            // Convert to RawCustomer format for compatibility
-            let raw = customers.map { customer in
-                RawCustomer(
+            let now = Date()
+            let cal = Calendar.current
+            let monthStart = cal.date(from: cal.dateComponents([.year, .month], from: now))!
+
+            // For each customer, try to get detail with analytics
+            var builtRows: [CustomerRow] = []
+            for customer in customers {
+                // Attempt to fetch enriched detail (with analytics from backend)
+                var totalVisits = 0
+                var totalSpend = 0.0
+                var noShows = 0
+                var lastVisit: Date? = nil
+                var preferredService: String? = nil
+                var churn: ChurnRisk = .unknown
+                
+                if let detail = try? await apiService.fetchCustomerDetail(id: customer.id) {
+                    totalVisits = detail.analytics.totalVisits
+                    totalSpend = detail.analytics.totalSpend
+                    noShows = detail.analytics.noShowCount
+                    preferredService = detail.analytics.preferredService
+                    
+                    if let days = detail.analytics.daysSinceLastVisit {
+                        lastVisit = cal.date(byAdding: .day, value: -days, to: now)
+                    }
+                    
+                    switch detail.analytics.churnRisk {
+                    case "low": churn = .low
+                    case "medium": churn = .medium
+                    case "high": churn = .high
+                    default: churn = .unknown
+                    }
+                }
+
+                builtRows.append(CustomerRow(
                     id: customer.id,
-                    name: customer.name,
+                    name: customer.name ?? customer.phoneNumber,
                     phoneNumber: customer.phoneNumber,
                     email: customer.email,
                     birthday: customer.birthday,
@@ -166,44 +152,6 @@ class CustomersViewModel: ObservableObject {
                     notes: customer.notes,
                     createdAt: customer.createdAt,
                     aiHandoffMode: customer.aiHandoffMode,
-                    appointments: nil // Will need to be implemented
-                )
-            }
-
-            let now = Date()
-            let cal = Calendar.current
-            let monthStart = cal.date(from: cal.dateComponents([.year, .month], from: now))!
-
-            var builtRows: [CustomerRow] = []
-            for c in raw {
-                let appts = c.appointments ?? []
-                let completed = appts.filter { $0.status == "completed" }
-                let totalVisits = completed.count
-                let totalSpend = completed.compactMap { $0.totalPrice }.reduce(0, +)
-                let noShows = appts.filter { $0.status == "no_show" }.count
-                let lastVisit = completed.map { $0.startTime }.max()
-                let serviceCounts = appts.flatMap { $0.appointmentServices ?? [] }
-                    .compactMap { $0.services?.name }
-                    .reduce(into: [:] as [String: Int]) { $0[$1, default: 0] += 1 }
-                let preferredService = serviceCounts.max(by: { $0.value < $1.value })?.key
-
-                // Churn risk: days since last visit
-                var churn: ChurnRisk = .unknown
-                if let lv = lastVisit {
-                    let days = cal.dateComponents([.day], from: lv, to: now).day ?? 0
-                    churn = days < 30 ? .low : days < 60 ? .medium : .high
-                }
-
-                builtRows.append(CustomerRow(
-                    id: c.id,
-                    name: c.name ?? c.phoneNumber,
-                    phoneNumber: c.phoneNumber,
-                    email: c.email,
-                    birthday: c.birthday,
-                    isBlacklisted: c.isBlacklisted,
-                    notes: c.notes,
-                    createdAt: c.createdAt,
-                    aiHandoffMode: c.aiHandoffMode,
                     totalVisits: totalVisits,
                     totalSpend: totalSpend,
                     lastVisit: lastVisit,
@@ -238,11 +186,11 @@ class CustomersViewModel: ObservableObject {
             rows[idx].isBlacklisted = newVal
         }
         do {
-            // Note: Customer blacklist toggle will need to be implemented in LamyneeAPIService
-            print("Customer blacklist toggle functionality not yet implemented in LamyneeAPIService")
+            _ = try await apiService.updateCustomer(id: row.id, fields: ["is_blacklisted": newVal])
         } catch {
-            // Rollback
+            // Rollback on failure
             if let idx = rows.firstIndex(where: { $0.id == row.id }) { rows[idx].isBlacklisted = !newVal }
+            loadError = error.localizedDescription
         }
     }
 
@@ -250,25 +198,27 @@ class CustomersViewModel: ObservableObject {
         let newMode: AIHandoffMode = row.aiHandoffMode == .manual ? .auto : .manual
         if let idx = rows.firstIndex(where: { $0.id == row.id }) { rows[idx].aiHandoffMode = newMode }
         do {
-            // Note: Customer handoff mode toggle will need to be implemented in LamyneeAPIService
-            print("Customer handoff mode toggle functionality not yet implemented in LamyneeAPIService")
+            _ = try await apiService.updateCustomer(id: row.id, fields: ["ai_handoff_mode": newMode.rawValue])
         } catch {
+            // Rollback on failure
             if let idx = rows.firstIndex(where: { $0.id == row.id }) { rows[idx].aiHandoffMode = row.aiHandoffMode }
+            loadError = error.localizedDescription
         }
     }
 
     func updateField(_ id: UUID, field: String, value: String) async {
         do {
-            // Note: Customer field update will need to be implemented in LamyneeAPIService
-            print("Customer field update functionality not yet implemented in LamyneeAPIService")
+            _ = try await apiService.updateCustomer(id: id, fields: [field: value])
+            // Update local state
             if let idx = rows.firstIndex(where: { $0.id == id }) {
                 switch field {
-                case "name": rows[idx] = CustomerRow(id: rows[idx].id, name: value, phoneNumber: rows[idx].phoneNumber, email: rows[idx].email, birthday: rows[idx].birthday, isBlacklisted: rows[idx].isBlacklisted, notes: rows[idx].notes, createdAt: rows[idx].createdAt, aiHandoffMode: rows[idx].aiHandoffMode, totalVisits: rows[idx].totalVisits, totalSpend: rows[idx].totalSpend, lastVisit: rows[idx].lastVisit, noShows: rows[idx].noShows, preferredService: rows[idx].preferredService, churnRisk: rows[idx].churnRisk)
-                case "notes":
-                    var r = rows[idx]; _ = r // notes not mutable in struct, rebuild
+                case "name":
+                    rows[idx] = CustomerRow(id: rows[idx].id, name: value, phoneNumber: rows[idx].phoneNumber, email: rows[idx].email, birthday: rows[idx].birthday, isBlacklisted: rows[idx].isBlacklisted, notes: rows[idx].notes, createdAt: rows[idx].createdAt, aiHandoffMode: rows[idx].aiHandoffMode, totalVisits: rows[idx].totalVisits, totalSpend: rows[idx].totalSpend, lastVisit: rows[idx].lastVisit, noShows: rows[idx].noShows, preferredService: rows[idx].preferredService, churnRisk: rows[idx].churnRisk)
                 default: break
                 }
             }
-        } catch { print("[CustomersViewModel] updateField error: \(error)") }
+        } catch {
+            loadError = "Failed to update: \(error.localizedDescription)"
+        }
     }
 }

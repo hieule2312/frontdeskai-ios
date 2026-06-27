@@ -12,16 +12,11 @@ let package = Package(
             targets: ["LamyneeBooking"]
         ),
     ],
-    dependencies: [
-        // Official Supabase Swift SDK
-        .package(url: "https://github.com/supabase-community/supabase-swift.git", from: "2.22.0")
-    ],
+    dependencies: [],
     targets: [
         .target(
             name: "LamyneeBooking",
-            dependencies: [
-                .product(name: "Supabase", package: "supabase-swift")
-            ],
+            dependencies: [],
             path: "LamyneeBooking"
         )
     ]

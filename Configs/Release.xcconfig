@@ -1,17 +1,4 @@
-// Release configuration for Lamynee Booking iOS App
-#include "Shared.xcconfig"
+// Configuration settings for Release builds
+// Secrets.xcconfig MUST be present with production values
 
-// Release-specific settings
-SWIFT_ACTIVE_COMPILATION_CONDITIONS = RELEASE
-SWIFT_OPTIMIZATION_LEVEL = -O
-ENABLE_TESTABILITY = NO
-GCC_OPTIMIZATION_LEVEL = 3
-ACTIVE_COMPILATION_CONDITIONS = RELEASE
-
-// Production API URLs
-ADMIN_API_URL = https://api.lamynee.com
-IOS_APP_KEY = 7f8e9d0c1b2a3c4d5e6f78901234567890abcdef1234567890abcdef12345678
-
-// Release optimizations
-SWIFT_WHOLE_MODULE_OPTIMIZATION = YES
-VALIDATE_PRODUCT = YES
+#include "Secrets.xcconfig"

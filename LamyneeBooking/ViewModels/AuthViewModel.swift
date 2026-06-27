@@ -1,5 +1,6 @@
 import Foundation
 import SwiftUI
+import AuthenticationServices
 
 @MainActor
 class AuthViewModel: ObservableObject {
@@ -11,87 +12,125 @@ class AuthViewModel: ObservableObject {
     @Published var salons: [Salon] = []
     @Published var selectedSalon: Salon? = nil
     
+    // Session persistence
+    private let sessionEmailKey = "lamynee_session_email"
+    private let sessionSalonIdKey = "lamynee_session_salon_id"
+    private let sessionRoleKey = "lamynee_session_role"
+    
     private let apiService = LamyneeAPIService.shared
     
-    /// Checks session status on startup
+    /// Checks session status on startup from persisted credentials
     func checkActiveSession() {
+        guard let email = UserDefaults.standard.string(forKey: sessionEmailKey),
+              !email.isEmpty else {
+            isAuthenticated = false
+            return
+        }
+        
+        // Restore session from persisted state
         Task {
             isLoading = true
-            if let session = await apiService.getCurrentSession() {
-                await loadSalonContext(userId: session.id, email: session.email, salonId: session.salonId)
-            } else {
-                isAuthenticated = false
-                isLoading = false
+            do {
+                let salons = try await apiService.fetchSalons()
+                self.salons = salons
+                self.userRole = UserDefaults.standard.string(forKey: sessionRoleKey) ?? "admin"
+                
+                if let savedSalonId = UserDefaults.standard.string(forKey: sessionSalonIdKey),
+                   let salonUUID = UUID(uuidString: savedSalonId),
+                   let salon = salons.first(where: { $0.id == salonUUID }) {
+                    self.selectedSalon = salon
+                } else if let first = salons.first {
+                    self.selectedSalon = first
+                }
+                
+                self.isAuthenticated = true
+            } catch {
+                // Session expired or invalid — clear persisted data
+                clearPersistedSession()
+                self.isAuthenticated = false
             }
+            isLoading = false
         }
     }
     
-    /// processes native Apple login session exchange
+    /// Processes native Apple login
     func handleAppleSignIn(idToken: String, accessToken: String?) {
         Task {
             isLoading = true
             authError = nil
             do {
                 let session = try await apiService.signInWithApple(idToken: idToken, accessToken: accessToken)
-                await loadSalonContext(userId: session.id, email: session.email, salonId: session.salonId)
+                await loadSalonContext(session: session)
             } catch {
-                print("Apple login failure: \(error.localizedDescription)")
-                authError = "Apple Sign-In failed. Please try again."
+                authError = "Apple Sign-In failed: \(error.localizedDescription)"
                 isLoading = false
             }
         }
     }
     
-    /// Processes browser-based Google OAuth redirect login
-    func handleGoogleSignIn() {
+    /// Processes Google OAuth login with ID token
+    func handleGoogleSignIn(idToken: String) {
         Task {
             isLoading = true
             authError = nil
             do {
-                let session = try await apiService.signInWithGoogle()
-                await loadSalonContext(userId: session.id, email: session.email, salonId: session.salonId)
+                let session = try await apiService.signInWithGoogle(idToken: idToken)
+                await loadSalonContext(session: session)
             } catch {
-                print("Google login failure: \(error.localizedDescription)")
                 authError = "Google Sign-In failed: \(error.localizedDescription)"
                 isLoading = false
             }
         }
     }
     
-    /// Processes local email/password Sign-in for local developer bypass
+    /// Initiates Google Sign-In by opening the web-based OAuth flow
+    func handleGoogleSignIn() {
+        guard let adminURL = Bundle.main.object(forInfoDictionaryKey: "AdminAPIURL") as? String else {
+            authError = "Configuration error: Admin API URL not set"
+            return
+        }
+        
+        let callbackScheme = "lamyneebooking"
+        let authURL = "\(adminURL)/api/auth/google?redirect_uri=\(callbackScheme)://auth/callback"
+        
+        if let url = URL(string: authURL) {
+            UIApplication.shared.open(url)
+        }
+    }
+    
+    /// Processes local email/password Sign-in
     func handleEmailSignIn(email: String, password: String) {
         Task {
             isLoading = true
             authError = nil
             do {
                 let session = try await apiService.signInWithEmail(email: email, password: password)
-                await loadSalonContext(userId: session.id, email: session.email, salonId: session.salonId)
+                await loadSalonContext(session: session)
             } catch {
-                print("Email login failure: \(error.localizedDescription)")
                 authError = "Login failed: \(error.localizedDescription)"
                 isLoading = false
             }
         }
     }
     
-    /// Queries database roles and sets up salon filters
-    private func loadSalonContext(userId: UUID, email: String, salonId: UUID) async {
+    /// Loads salon context after successful authentication
+    private func loadSalonContext(session: AuthSession) async {
         do {
-            // Since authentication already validated the user exists, we can proceed
-            // For now, assume admin role - this could be enhanced to fetch actual role
-            userRole = "admin"
-            
-            // Admins see all salons
+            userRole = session.role ?? "admin"
             salons = try await apiService.fetchSalons()
-            if let first = salons.first {
+            
+            if let salon = salons.first(where: { $0.id == session.salonId }) {
+                selectedSalon = salon
+            } else if let first = salons.first {
                 selectedSalon = first
             }
             
+            // Persist session
+            persistSession(email: session.email, salonId: selectedSalon?.id, role: userRole)
+            
             isAuthenticated = true
-            isLoading = false
         } catch {
-            print("Failed loading owner context: \(error)")
-            authError = "Failed loading owner permissions: \(error.localizedDescription)"
+            authError = "Failed loading salon data: \(error.localizedDescription)"
             isAuthenticated = false
         }
         isLoading = false
@@ -100,22 +139,34 @@ class AuthViewModel: ObservableObject {
     /// Selects another salon (available to admin roles)
     func selectSalon(_ salon: Salon) {
         self.selectedSalon = salon
+        UserDefaults.standard.set(salon.id.uuidString, forKey: sessionSalonIdKey)
     }
     
     /// Logs out current user session
     func logOut() {
         Task {
             isLoading = true
-            do {
-                try await apiService.signOut()
-                self.isAuthenticated = false
-                self.selectedSalon = nil
-                self.userRole = nil
-                self.salons = []
-            } catch {
-                print("Sign out error: \(error)")
-            }
+            try? await apiService.signOut()
+            clearPersistedSession()
+            self.isAuthenticated = false
+            self.selectedSalon = nil
+            self.userRole = nil
+            self.salons = []
             isLoading = false
         }
+    }
+    
+    // MARK: - Session Persistence Helpers
+    
+    private func persistSession(email: String, salonId: UUID?, role: String?) {
+        UserDefaults.standard.set(email, forKey: sessionEmailKey)
+        UserDefaults.standard.set(salonId?.uuidString ?? "", forKey: sessionSalonIdKey)
+        UserDefaults.standard.set(role ?? "admin", forKey: sessionRoleKey)
+    }
+    
+    private func clearPersistedSession() {
+        UserDefaults.standard.removeObject(forKey: sessionEmailKey)
+        UserDefaults.standard.removeObject(forKey: sessionSalonIdKey)
+        UserDefaults.standard.removeObject(forKey: sessionRoleKey)
     }
 }

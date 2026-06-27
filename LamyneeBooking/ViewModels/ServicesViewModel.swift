@@ -13,8 +13,10 @@ class ServicesViewModel: ObservableObject {
     @Published var formName = ""
     @Published var formCategory = ""
     @Published var formPrice = ""
+    @Published var formSalePrice = ""
     @Published var formDuration = ""
     @Published var formDescription = ""
+    @Published var formEmployeeIds: [UUID] = []
     @Published var isSavingForm = false
     @Published var formError: String? = nil
 
@@ -44,33 +46,28 @@ class ServicesViewModel: ObservableObject {
             formError = "Please fill in all required fields correctly."
             return
         }
+        
+        let salePrice: Double? = formSalePrice.isEmpty ? nil : Double(formSalePrice)
+        
         isSavingForm = true
         formError = nil
 
         do {
-            struct Payload: Encodable {
-                let salon_id: String
-                let name: String
-                let category: String
-                let price: Double
-                let duration_minutes: Int
-                let description: String?
-            }
-            let payload = Payload(
-                salon_id: salonId.uuidString,
+            let payload = CreateServicePayload(
+                salonId: salonId,
                 name: formName.trimmingCharacters(in: .whitespaces),
                 category: formCategory.trimmingCharacters(in: .whitespaces).isEmpty ? "General" : formCategory.trimmingCharacters(in: .whitespaces),
                 price: price,
-                duration_minutes: duration,
-                description: formDescription.isEmpty ? nil : formDescription
+                salePrice: salePrice,
+                durationMinutes: duration,
+                description: formDescription.isEmpty ? nil : formDescription,
+                employeeIds: formEmployeeIds.isEmpty ? nil : formEmployeeIds
             )
 
             if let editing = selectedService {
-                // Note: Service update and insert will need to be implemented in LamyneeAPIService
-                print("Service save functionality not yet implemented in LamyneeAPIService")
+                _ = try await apiService.updateService(id: editing.id, payload: payload)
             } else {
-                // Note: Service insert will need to be implemented in LamyneeAPIService
-                print("Service insert functionality not yet implemented in LamyneeAPIService")
+                _ = try await apiService.createService(payload)
             }
             await load(salonId: salonId)
             isAddSheetOpen = false
@@ -84,8 +81,7 @@ class ServicesViewModel: ObservableObject {
 
     func deleteService(_ service: Service, salonId: UUID) async {
         do {
-            // Note: Service deletion will need to be implemented in LamyneeAPIService
-            print("Service deletion functionality not yet implemented in LamyneeAPIService")
+            try await apiService.deleteService(id: service.id)
             services.removeAll { $0.id == service.id }
         } catch {
             loadError = error.localizedDescription
@@ -97,8 +93,10 @@ class ServicesViewModel: ObservableObject {
         formName = service.name
         formCategory = service.category
         formPrice = String(service.price)
+        formSalePrice = service.salePrice.map { String($0) } ?? ""
         formDuration = String(service.durationMinutes)
         formDescription = service.description ?? ""
+        formEmployeeIds = service.employeeIds ?? []
         isAddSheetOpen = true
     }
 
@@ -109,7 +107,8 @@ class ServicesViewModel: ObservableObject {
     }
 
     func clearForm() {
-        formName = ""; formCategory = ""; formPrice = ""; formDuration = ""; formDescription = ""
+        formName = ""; formCategory = ""; formPrice = ""; formSalePrice = ""
+        formDuration = ""; formDescription = ""; formEmployeeIds = []
         formError = nil
     }
 }

@@ -107,10 +107,22 @@ struct ServiceCard: View {
                             .clipShape(Capsule())
                     }
                     Spacer()
-                    // Price
-                    Text(String(format: "€%.2f", service.price))
-                        .font(.system(size: 16, weight: .bold))
-                        .foregroundColor(.appPrimary)
+                    // Price with sale support
+                    VStack(alignment: .trailing, spacing: 2) {
+                        if service.isOnSale {
+                            Text(String(format: "€%.2f", service.price))
+                                .font(.system(size: 12, weight: .medium))
+                                .foregroundColor(Color.slate400)
+                                .strikethrough()
+                            Text(String(format: "€%.2f", service.effectivePrice))
+                                .font(.system(size: 16, weight: .bold))
+                                .foregroundColor(Color.badgeEmeraldText)
+                        } else {
+                            Text(String(format: "€%.2f", service.price))
+                                .font(.system(size: 16, weight: .bold))
+                                .foregroundColor(.appPrimary)
+                        }
+                    }
                 }
 
                 // Duration
@@ -174,6 +186,13 @@ struct ServiceFormSheet: View {
                             Divider().background(Color.appBorder).padding(.leading, 44)
                             FormRow(icon: "eurosign.circle.fill", label: "Price", placeholder: "0.00") {
                                 TextField("Price", text: $viewModel.formPrice)
+                                    .keyboardType(.decimalPad)
+                                    .font(.system(size: 15))
+                                    .foregroundColor(.appForeground)
+                            }
+                            Divider().background(Color.appBorder).padding(.leading, 44)
+                            FormRow(icon: "tag.fill", label: "Sale Price (optional)", placeholder: "Leave empty for no sale") {
+                                TextField("Sale price", text: $viewModel.formSalePrice)
                                     .keyboardType(.decimalPad)
                                     .font(.system(size: 15))
                                     .foregroundColor(.appForeground)

@@ -10,26 +10,36 @@ targets:
     sources:
       - path: LamyneeBooking
     settings:
-      GENERATE_INFOPLIST_FILE: true
-      INFOPLIST_KEY_UILaunchScreen_Generation: true
-      INFOPLIST_KEY_UISupportedInterfaceOrientations: "UIInterfaceOrientationPortrait"
-      # Custom Info.plist values for Lamynee API configuration
-      INFOPLIST_KEY_AdminAPIURL: "http://localhost:3001"
-      INFOPLIST_KEY_IOSAppKey: "7f8e9d0c1b2a3c4d5e6f78901234567890abcdef1234567890abcdef12345678"
-      
-      # App Transport Security exception for local HTTP connections
-      INFOPLIST_KEY_NSAppTransportSecurity:
-        NSAllowsArbitraryLoads: true
+      configs:
+        Debug:
+          xcconfig: Configs/Debug.xcconfig
+        Release:
+          xcconfig: Configs/Release.xcconfig
+      base:
+        GENERATE_INFOPLIST_FILE: true
+        INFOPLIST_KEY_UILaunchScreen_Generation: true
+        INFOPLIST_KEY_UISupportedInterfaceOrientations: "UIInterfaceOrientationPortrait"
+        # API configuration via xcconfig (no hardcoded secrets)
+        INFOPLIST_KEY_AdminAPIURL: "$(ADMIN_API_URL)"
+        INFOPLIST_KEY_IOSAppKey: "$(IOS_APP_KEY)"
         
-      PRODUCT_BUNDLE_IDENTIFIER: com.lamynee.LamyneeBooking
-      CODE_SIGN_IDENTITY: ""
-      CODE_SIGNING_REQUIRED: NO
-      CODE_SIGNING_ALLOWED: NO
-      
-      # URL Types registration for deep-linking OAuth redirects
-      INFOPLIST_KEY_CFBundleURLTypes:
-        - CFBundleURLSchemes:
-            - com.lamynee.LamyneeBooking
-          CFBundleURLName: "com.lamynee.LamyneeBooking"
+        # App Transport Security exception for local HTTP connections
+        INFOPLIST_KEY_NSAppTransportSecurity:
+          NSAllowsArbitraryLoads: true
+          
+        PRODUCT_BUNDLE_IDENTIFIER: com.lamynee.LamyneeBooking
+        CODE_SIGN_IDENTITY: ""
+        CODE_SIGNING_REQUIRED: NO
+        CODE_SIGNING_ALLOWED: NO
+        
+        # URL Types registration for deep-linking OAuth redirects
+        INFOPLIST_KEY_CFBundleURLTypes:
+          - CFBundleURLSchemes:
+              - lamyneebooking
+              - com.lamynee.LamyneeBooking
+            CFBundleURLName: "com.lamynee.LamyneeBooking"
+        
+        # Known localizations
+        KNOWN_REGIONS: "en de vi"
     dependencies: []
 packages: {}

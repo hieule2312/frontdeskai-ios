@@ -9,12 +9,10 @@ class InboxViewModel: ObservableObject {
     @Published var selectedCustomer: Customer? = nil {
         didSet {
             if let customer = selectedCustomer {
-                // Fetch and subscribe to chat for selected customer
                 loadMessages(for: customer)
             } else {
-                // Clear chat details when list is active
                 messages = []
-                unsubscribeFromChat()
+                stopPolling()
             }
         }
     }
@@ -23,12 +21,12 @@ class InboxViewModel: ObservableObject {
     @Published var isHandoffLoading = false
     @Published var isSending = false
     @Published var newMessageText = ""
+    @Published var isLoading = false
     
     private let apiService = LamyneeAPIService.shared
     private var activeSalonId: UUID? = nil
-    
-    // Note: Realtime functionality will need to be implemented differently
-    // since Supabase realtime is being removed
+    private var pollingTask: Task<Void, Never>? = nil
+    private var inboxPollingTask: Task<Void, Never>? = nil
     
     var filteredCustomers: [CustomerWithLastMessage] {
         if searchText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
@@ -41,58 +39,81 @@ class InboxViewModel: ObservableObject {
         }
     }
     
-    // MARK: - Initial Fetch & Realtime Listeners
+    // MARK: - Initial Fetch & Polling
     
-    /// Loads all active customer threads for the salon
     func loadInbox(salonId: UUID) async {
         self.loadError = nil
         self.activeSalonId = salonId
+        self.isLoading = true
+        
         do {
-            // Fetch customers using LamyneeAPIService
             let fetchedCustomers = try await apiService.fetchCustomers(salonId: salonId)
             
-            // Map to CustomerWithLastMessage - for now, we'll create placeholder entries
-            // Note: Message fetching will need to be implemented in LamyneeAPIService
-            let enriched = fetchedCustomers.map { customer in
-                return CustomerWithLastMessage(
+            // Enrich each customer with their last message
+            var enriched: [CustomerWithLastMessage] = []
+            for customer in fetchedCustomers {
+                var lastContent = "No recent messages"
+                var lastAt = customer.createdAt
+                var lastDirection: MessageDirection = .inbound
+                
+                if let msgs = try? await apiService.fetchMessages(customerId: customer.id),
+                   let last = msgs.sorted(by: { $0.createdAt < $1.createdAt }).last {
+                    lastContent = last.content
+                    lastAt = last.createdAt
+                    lastDirection = last.direction
+                }
+                
+                enriched.append(CustomerWithLastMessage(
                     customer: customer,
-                    lastMessageAt: customer.createdAt,
-                    lastMessageContent: "No recent messages",
-                    lastMessageDirection: .inbound
-                )
+                    lastMessageAt: lastAt,
+                    lastMessageContent: lastContent,
+                    lastMessageDirection: lastDirection
+                ))
             }
             
             self.customers = enriched.sorted(by: { $0.lastMessageAt > $1.lastMessageAt })
             
-            // Note: Realtime subscription will need to be implemented differently
-            // subscribeToGlobalMessages(salonId: salonId)
+            // Start polling for new messages
+            startInboxPolling(salonId: salonId)
             
         } catch {
             var errorMsg = "Error: \(error.localizedDescription)"
             if let decodingError = error as? DecodingError {
                 switch decodingError {
                 case .typeMismatch(let type, let context):
-                    errorMsg = "Decoding Type Mismatch: \(type) at codingPath: \(context.codingPath.map { $0.stringValue }.joined(separator: ".")). Description: \(context.debugDescription)"
-                case .valueNotFound(let type, let context):
-                    errorMsg = "Decoding Value Not Found: \(type) at codingPath: \(context.codingPath.map { $0.stringValue }.joined(separator: ".")). Description: \(context.debugDescription)"
+                    errorMsg = "Type Mismatch: \(type) at \(context.codingPath.map { $0.stringValue }.joined(separator: "."))"
                 case .keyNotFound(let key, let context):
-                    errorMsg = "Decoding Key Not Found: '\(key.stringValue)' at codingPath: \(context.codingPath.map { $0.stringValue }.joined(separator: ".")). Description: \(context.debugDescription)"
+                    errorMsg = "Key Not Found: '\(key.stringValue)' at \(context.codingPath.map { $0.stringValue }.joined(separator: "."))"
+                case .valueNotFound(let type, let context):
+                    errorMsg = "Value Not Found: \(type) at \(context.codingPath.map { $0.stringValue }.joined(separator: "."))"
                 case .dataCorrupted(let context):
-                    errorMsg = "Decoding Data Corrupted at codingPath: \(context.codingPath.map { $0.stringValue }.joined(separator: ".")). Description: \(context.debugDescription)"
+                    errorMsg = "Data Corrupted at \(context.codingPath.map { $0.stringValue }.joined(separator: "."))"
                 @unknown default:
-                    errorMsg = "Decoding Unknown Error: \(decodingError)"
+                    errorMsg = "Decoding Error: \(decodingError)"
                 }
             }
             self.loadError = errorMsg
-            print("[InboxViewModel] Failed loading inbox data: \(errorMsg)")
         }
+        self.isLoading = false
     }
     
-    /// Subscribes to insert events on the messages table to update inbox list in real-time
-    private func subscribeToGlobalMessages(salonId: UUID) {
-        // Note: Realtime functionality will need to be implemented differently
-        // since Supabase realtime is being removed
-        print("Realtime global message subscription not yet implemented")
+    private func startInboxPolling(salonId: UUID) {
+        inboxPollingTask?.cancel()
+        inboxPollingTask = Task {
+            while !Task.isCancelled {
+                try? await Task.sleep(nanoseconds: 10_000_000_000) // 10 seconds
+                guard !Task.isCancelled else { return }
+                // Silently refresh inbox
+                if let customers = try? await apiService.fetchCustomers(salonId: salonId) {
+                    for customer in customers {
+                        if let msgs = try? await apiService.fetchMessages(customerId: customer.id),
+                           let last = msgs.sorted(by: { $0.createdAt < $1.createdAt }).last {
+                            updateInboxList(with: last)
+                        }
+                    }
+                }
+            }
+        }
     }
     
     private func updateInboxList(with message: Message) {
@@ -101,60 +122,58 @@ class InboxViewModel: ObservableObject {
             thread.lastMessageAt = message.createdAt
             thread.lastMessageContent = message.content
             thread.lastMessageDirection = message.direction
-            
             customers[index] = thread
-            // Re-sort the entire list strictly by last message time
             customers.sort(by: { $0.lastMessageAt > $1.lastMessageAt })
-        } else {
-            // Customer is not in the list. This functionality will need to be implemented
-            // with LamyneeAPIService when real-time updates are added
-            print("New customer message detected - real-time updates not yet implemented")
         }
     }
     
-    // MARK: - Chat Loading & Realtime Subscription
+    // MARK: - Chat Loading & Polling
     
-    /// Fetches full message log for the active customer
     private func loadMessages(for customer: Customer) {
         Task {
             do {
                 let fetched = try await apiService.fetchMessages(customerId: customer.id)
                 self.messages = fetched.sorted { $0.createdAt < $1.createdAt }
-                
-                // Note: Realtime subscription will need to be implemented differently
-                // subscribeToChatMessages(customerId: customer.id)
+                startChatPolling(customerId: customer.id)
             } catch {
-                print("Error loading messages for \(customer.id): \(error)")
+                self.loadError = "Failed to load messages: \(error.localizedDescription)"
             }
         }
     }
     
-    private func subscribeToChatMessages(customerId: UUID) {
-        unsubscribeFromChat()
-        
-        // Note: Realtime functionality will need to be implemented differently
-        // since Supabase realtime is being removed
-        print("Realtime chat message subscription not yet implemented")
+    private func startChatPolling(customerId: UUID) {
+        pollingTask?.cancel()
+        pollingTask = Task {
+            while !Task.isCancelled {
+                try? await Task.sleep(nanoseconds: 5_000_000_000) // 5 seconds
+                guard !Task.isCancelled else { return }
+                if let fetched = try? await apiService.fetchMessages(customerId: customerId) {
+                    let sorted = fetched.sorted { $0.createdAt < $1.createdAt }
+                    if sorted.count != self.messages.count {
+                        self.messages = sorted
+                    }
+                }
+            }
+        }
     }
     
-    private func unsubscribeFromChat() {
-        // Note: Realtime functionality will need to be implemented differently
-        // since Supabase realtime is being removed
-        print("Realtime chat unsubscription not yet implemented")
+    private func stopPolling() {
+        pollingTask?.cancel()
+        pollingTask = nil
     }
     
     func cleanAllSubscriptions() {
-        unsubscribeFromChat()
-        // Note: Realtime functionality will need to be implemented differently
-        // since Supabase realtime is being removed
-        print("Realtime cleanup not yet implemented")
+        stopPolling()
+        inboxPollingTask?.cancel()
+        inboxPollingTask = nil
     }
     
-    // MARK: - Outgoing Actions (Next.js API Proxies)
+    // MARK: - Outgoing Actions
     
-    /// Sends a manual reply message via Lamynee API
     func sendManualMessage() {
-        guard let customer = selectedCustomer, !newMessageText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return }
+        guard let customer = selectedCustomer,
+              let salonId = activeSalonId,
+              !newMessageText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return }
         
         let content = newMessageText.trimmingCharacters(in: .whitespacesAndNewlines)
         newMessageText = ""
@@ -162,20 +181,16 @@ class InboxViewModel: ObservableObject {
         
         Task {
             do {
-                let _ = try await apiService.sendMessage(customerId: customer.id, content: content)
-                // Success: Message sent successfully
-                print("Message sent successfully")
-                
-                // Refresh messages to show the new message
-                loadMessages(for: customer)
+                let sent = try await apiService.sendMessage(customerId: customer.id, content: content, salonId: salonId)
+                messages.append(sent)
+                updateInboxList(with: sent)
             } catch {
-                print("Error sending message: \(error)")
+                self.loadError = "Failed to send message: \(error.localizedDescription)"
             }
             isSending = false
         }
     }
     
-    /// Toggles the AI Handoff state (Auto/Manual bot control)
     func toggleHandoffMode() {
         guard let customer = selectedCustomer else { return }
         
@@ -186,23 +201,19 @@ class InboxViewModel: ObservableObject {
         Task {
             do {
                 try await apiService.toggleHandoffMode(customerId: customer.id, mode: nextMode)
-                
-                // Update state locally in UI
                 self.selectedCustomer?.aiHandoffMode = nextMode
-                
                 if let index = customers.firstIndex(where: { $0.customer.id == customer.id }) {
                     customers[index].customer.aiHandoffMode = nextMode
                 }
-                print("Handoff toggled to: \(nextMode)")
             } catch {
-                print("Error patching handoff state: \(error)")
+                self.loadError = "Failed to toggle handoff: \(error.localizedDescription)"
             }
             isHandoffLoading = false
         }
     }
 }
 
-// MARK: - Decodable & Enriched View Structs
+// MARK: - Supporting Types
 
 struct CustomerWithLastMessage: Identifiable, Equatable {
     var id: UUID { customer.id }
@@ -210,19 +221,4 @@ struct CustomerWithLastMessage: Identifiable, Equatable {
     var lastMessageAt: Date
     var lastMessageContent: String
     var lastMessageDirection: MessageDirection
-}
-
-private struct CustomerWithMessagesDecodable: Codable {
-    let customer: Customer
-    let messages: [Message]?
-    
-    init(from decoder: Decoder) throws {
-        self.customer = try Customer(from: decoder)
-        let container = try decoder.container(keyedBy: CodingKeys.self)
-        self.messages = try container.decodeIfPresent([Message].self, forKey: .messages)
-    }
-    
-    enum CodingKeys: String, CodingKey {
-        case messages
-    }
 }
