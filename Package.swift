@@ -3,6 +3,7 @@ import PackageDescription
 
 let package = Package(
     name: "LamyneeBooking",
+    defaultLocalization: "en",
     platforms: [
         .iOS(.v17)
     ],
@@ -17,7 +18,10 @@ let package = Package(
         .target(
             name: "LamyneeBooking",
             dependencies: [],
-            path: "LamyneeBooking"
+            path: "LamyneeBooking",
+            resources: [
+                .process("Resources")
+            ]
         )
     ]
 )

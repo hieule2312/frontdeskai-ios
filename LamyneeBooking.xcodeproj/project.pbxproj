@@ -9,14 +9,17 @@
 /* Begin PBXBuildFile section */
 		0083C95971436190D57B7901 /* CustomerListView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3C1D9CEE471CE4026581AA7D /* CustomerListView.swift */; };
 		131890DF6C7EB81A97416FA2 /* Customer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0FF38D4F2DA8176A46762E11 /* Customer.swift */; };
+		1C4471FCA29514001495491D /* PushNotificationService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 411504614DBD0F6A99325D44 /* PushNotificationService.swift */; };
 		1CD66CD9A4D6B42355BD48FF /* TeamViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = CAA3E267A9E2C46223A239BB /* TeamViewModel.swift */; };
 		1D7207B0E0B62B7A4ADC8ED0 /* AnalyticsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F713DD8B1F8585F7A81437D3 /* AnalyticsView.swift */; };
 		22D9A2640FCE342EDB6E735E /* Message.swift in Sources */ = {isa = PBXBuildFile; fileRef = D0DBFC15138B1A5C3081AEE8 /* Message.swift */; };
 		2C9929C73F2A57BB664BCAAD /* AnalyticsViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 21C5B60D403960064960A6F3 /* AnalyticsViewModel.swift */; };
 		2DC968C3964FD6EB9EC03432 /* InboxViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB71C38829B453CBA33F30BC /* InboxViewModel.swift */; };
 		37DFC8A3FE666392D2B130A3 /* ConversationListView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A4681270D341B4A7F790DEE5 /* ConversationListView.swift */; };
+		464A3BDB9F224F2735835A3F /* CalendarConfigView.swift in Sources */ = {isa = PBXBuildFile; fileRef = CEE0137355F028DFFCBAB421 /* CalendarConfigView.swift */; };
 		491C6308BB81C7336E92E3FC /* AuthViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3BE902C7621238FD5AF8232B /* AuthViewModel.swift */; };
 		5E558CA6B071A9ECB3C22B40 /* ChatView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AFDC71347B16F756A5FE0B97 /* ChatView.swift */; };
+		626AF2E83345D110AC8881C1 /* LocalizationManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 66F6B2413BDC9BE41E2E1ED8 /* LocalizationManager.swift */; };
 		64769D0A3A414DE645947C9C /* LamyneeAPIService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6B5D85A91B61B119FCAD54DA /* LamyneeAPIService.swift */; };
 		68038CDF70F7EA79E395A2DB /* Service.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9AD16ABB88E5D5C39A65674E /* Service.swift */; };
 		75193BE9EAAF5C486F422B5D /* ServicesView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7FB436AACDBA61E892BB1AF2 /* ServicesView.swift */; };
@@ -28,6 +31,7 @@
 		B1CB64785648D31E8D6FA281 /* TeamView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 833384D00F504A319E8C195C /* TeamView.swift */; };
 		BAE515A3A29DD27E92E4BBD1 /* BlockedSlot.swift in Sources */ = {isa = PBXBuildFile; fileRef = BCCB0F56E121E4D19C8BED11 /* BlockedSlot.swift */; };
 		BF15DCBFC7676454F36255F9 /* LamyneeBookingApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1C02757DDCC459FD1C3C6D4D /* LamyneeBookingApp.swift */; };
+		CFD0C3D258CD4A9052EA9D97 /* Localizable.strings in Resources */ = {isa = PBXBuildFile; fileRef = 8F04A8B724AF350CE77B4F49 /* Localizable.strings */; };
 		CFF6C44280A9B87FA598AC9D /* Salon.swift in Sources */ = {isa = PBXBuildFile; fileRef = D789AA1922254216ABF3DEB1 /* Salon.swift */; };
 		DB99CFFA65D57A33C5D1F92E /* Employee.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1AB552E4606D638C3477F501 /* Employee.swift */; };
 		E90228027EF6F1A680A8998F /* DashboardViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = AC44A0E3856328C2DAEE1894 /* DashboardViewModel.swift */; };
@@ -46,26 +50,34 @@
 		3ABAF090CB138775E0662498 /* Appointment.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Appointment.swift; sourceTree = "<group>"; };
 		3BE902C7621238FD5AF8232B /* AuthViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AuthViewModel.swift; sourceTree = "<group>"; };
 		3C1D9CEE471CE4026581AA7D /* CustomerListView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CustomerListView.swift; sourceTree = "<group>"; };
+		411504614DBD0F6A99325D44 /* PushNotificationService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PushNotificationService.swift; sourceTree = "<group>"; };
 		45A7C802C4DDA1940D51D106 /* AppointmentDetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppointmentDetailView.swift; sourceTree = "<group>"; };
 		4737E131A24216A843DA4FDA /* LoginView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LoginView.swift; sourceTree = "<group>"; };
 		4E3884A822B23BD99BE9E199 /* SalonSelectorView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SalonSelectorView.swift; sourceTree = "<group>"; };
+		613869CBFB04499AB5D25BD1 /* Debug.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Debug.xcconfig; sourceTree = "<group>"; };
 		64CF8970361B0977FDD911AD /* CustomerDetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CustomerDetailView.swift; sourceTree = "<group>"; };
+		66F6B2413BDC9BE41E2E1ED8 /* LocalizationManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LocalizationManager.swift; sourceTree = "<group>"; };
 		6B5D85A91B61B119FCAD54DA /* LamyneeAPIService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LamyneeAPIService.swift; sourceTree = "<group>"; };
+		7C71D9C58DF73C4F78B8F6B5 /* vi */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = vi; path = vi.lproj/Localizable.strings; sourceTree = "<group>"; };
 		7FB436AACDBA61E892BB1AF2 /* ServicesView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ServicesView.swift; sourceTree = "<group>"; };
 		833384D00F504A319E8C195C /* TeamView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TeamView.swift; sourceTree = "<group>"; };
+		83C56EA57E6207ACC88BAA66 /* de */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = de; path = de.lproj/Localizable.strings; sourceTree = "<group>"; };
 		92C91B30497B9039C011CA61 /* CustomersViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CustomersViewModel.swift; sourceTree = "<group>"; };
 		9AD16ABB88E5D5C39A65674E /* Service.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Service.swift; sourceTree = "<group>"; };
 		A4681270D341B4A7F790DEE5 /* ConversationListView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ConversationListView.swift; sourceTree = "<group>"; };
 		AC44A0E3856328C2DAEE1894 /* DashboardViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DashboardViewModel.swift; sourceTree = "<group>"; };
+		AE205C2B7ADD44D0034C01DC /* Release.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Release.xcconfig; sourceTree = "<group>"; };
 		AFDC71347B16F756A5FE0B97 /* ChatView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChatView.swift; sourceTree = "<group>"; };
 		BB71C38829B453CBA33F30BC /* InboxViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InboxViewModel.swift; sourceTree = "<group>"; };
 		BCCB0F56E121E4D19C8BED11 /* BlockedSlot.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BlockedSlot.swift; sourceTree = "<group>"; };
 		CAA3E267A9E2C46223A239BB /* TeamViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TeamViewModel.swift; sourceTree = "<group>"; };
 		CDCF8635677B32099D52025D /* ServicesViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ServicesViewModel.swift; sourceTree = "<group>"; };
+		CEE0137355F028DFFCBAB421 /* CalendarConfigView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CalendarConfigView.swift; sourceTree = "<group>"; };
 		D0DBFC15138B1A5C3081AEE8 /* Message.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Message.swift; sourceTree = "<group>"; };
 		D553BDD9C822AA20F0E4A458 /* MainTabView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MainTabView.swift; sourceTree = "<group>"; };
 		D5ED5F7FA5E75D378A733ECF /* DashboardView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DashboardView.swift; sourceTree = "<group>"; };
 		D789AA1922254216ABF3DEB1 /* Salon.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Salon.swift; sourceTree = "<group>"; };
+		F6DCB9A8F75D3049F3BB5A77 /* en */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = en; path = en.lproj/Localizable.strings; sourceTree = "<group>"; };
 		F713DD8B1F8585F7A81437D3 /* AnalyticsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AnalyticsView.swift; sourceTree = "<group>"; };
 		FC45CD5A9B035998FB2AB33B /* LamyneeBooking.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = LamyneeBooking.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		FF2C5DE2397BD4B44E881375 /* Color+Theme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Color+Theme.swift"; sourceTree = "<group>"; };
@@ -85,6 +97,8 @@
 			isa = PBXGroup;
 			children = (
 				6B5D85A91B61B119FCAD54DA /* LamyneeAPIService.swift */,
+				66F6B2413BDC9BE41E2E1ED8 /* LocalizationManager.swift */,
+				411504614DBD0F6A99325D44 /* PushNotificationService.swift */,
 			);
 			path = Services;
 			sourceTree = "<group>";
@@ -115,9 +129,19 @@
 			isa = PBXGroup;
 			children = (
 				45A7C802C4DDA1940D51D106 /* AppointmentDetailView.swift */,
+				CEE0137355F028DFFCBAB421 /* CalendarConfigView.swift */,
 				D5ED5F7FA5E75D378A733ECF /* DashboardView.swift */,
 			);
 			path = Calendar;
+			sourceTree = "<group>";
+		};
+		30A6F710B88E311ADA8285D8 /* Configs */ = {
+			isa = PBXGroup;
+			children = (
+				613869CBFB04499AB5D25BD1 /* Debug.xcconfig */,
+				AE205C2B7ADD44D0034C01DC /* Release.xcconfig */,
+			);
+			path = Configs;
 			sourceTree = "<group>";
 		};
 		35D816B892F5C421D9DAF619 /* Analytics */ = {
@@ -131,6 +155,7 @@
 		5CBA1A2C5FD05696B33E6E9A = {
 			isa = PBXGroup;
 			children = (
+				30A6F710B88E311ADA8285D8 /* Configs */,
 				7F3FE907978A1126CF6413C8 /* LamyneeBooking */,
 				CF5A7AA51140CB12D194376E /* Products */,
 			);
@@ -173,6 +198,7 @@
 				1C02757DDCC459FD1C3C6D4D /* LamyneeBookingApp.swift */,
 				6068AFF5A02DF033E2A5BD4F /* Extensions */,
 				243D9A8AB2705C6610462C66 /* Models */,
+				CD4D5EFBC872650D4778ACB7 /* Resources */,
 				1AC36A4CC0BD2729403E602F /* Services */,
 				6D3132E089BFFD1CEA28891F /* ViewModels */,
 				CAC5313094ECC8E1B4C2C0E7 /* Views */,
@@ -204,6 +230,14 @@
 			path = Views;
 			sourceTree = "<group>";
 		};
+		CD4D5EFBC872650D4778ACB7 /* Resources */ = {
+			isa = PBXGroup;
+			children = (
+				8F04A8B724AF350CE77B4F49 /* Localizable.strings */,
+			);
+			path = Resources;
+			sourceTree = "<group>";
+		};
 		CF5A7AA51140CB12D194376E /* Products */ = {
 			isa = PBXGroup;
 			children = (
@@ -228,6 +262,7 @@
 			buildConfigurationList = 4822E4A31D1DF3AC27CA9B5C /* Build configuration list for PBXNativeTarget "LamyneeBooking" */;
 			buildPhases = (
 				2299EF78E79815FB57805A49 /* Sources */,
+				6A592E73728E02E20346C047 /* Resources */,
 			);
 			buildRules = (
 			);
@@ -256,7 +291,9 @@
 			hasScannedForEncodings = 0;
 			knownRegions = (
 				Base,
+				de,
 				en,
+				vi,
 			);
 			mainGroup = 5CBA1A2C5FD05696B33E6E9A;
 			minimizedProjectReferenceProxies = 1;
@@ -270,6 +307,17 @@
 		};
 /* End PBXProject section */
 
+/* Begin PBXResourcesBuildPhase section */
+		6A592E73728E02E20346C047 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				CFD0C3D258CD4A9052EA9D97 /* Localizable.strings in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
 /* Begin PBXSourcesBuildPhase section */
 		2299EF78E79815FB57805A49 /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
@@ -281,6 +329,7 @@
 				F55FD0F008F79AD2B940554E /* AppointmentDetailView.swift in Sources */,
 				491C6308BB81C7336E92E3FC /* AuthViewModel.swift in Sources */,
 				BAE515A3A29DD27E92E4BBD1 /* BlockedSlot.swift in Sources */,
+				464A3BDB9F224F2735835A3F /* CalendarConfigView.swift in Sources */,
 				5E558CA6B071A9ECB3C22B40 /* ChatView.swift in Sources */,
 				F3BB74546E695A0559E29A4D /* Color+Theme.swift in Sources */,
 				37DFC8A3FE666392D2B130A3 /* ConversationListView.swift in Sources */,
@@ -294,9 +343,11 @@
 				2DC968C3964FD6EB9EC03432 /* InboxViewModel.swift in Sources */,
 				64769D0A3A414DE645947C9C /* LamyneeAPIService.swift in Sources */,
 				BF15DCBFC7676454F36255F9 /* LamyneeBookingApp.swift in Sources */,
+				626AF2E83345D110AC8881C1 /* LocalizationManager.swift in Sources */,
 				A9493C794203987A71D94A99 /* LoginView.swift in Sources */,
 				F2BD84BAAC86CEFC60E03947 /* MainTabView.swift in Sources */,
 				22D9A2640FCE342EDB6E735E /* Message.swift in Sources */,
+				1C4471FCA29514001495491D /* PushNotificationService.swift in Sources */,
 				CFF6C44280A9B87FA598AC9D /* Salon.swift in Sources */,
 				855EF71E9810C13E7FDB8FEB /* SalonSelectorView.swift in Sources */,
 				68038CDF70F7EA79E395A2DB /* Service.swift in Sources */,
@@ -309,22 +360,31 @@
 		};
 /* End PBXSourcesBuildPhase section */
 
+/* Begin PBXVariantGroup section */
+		8F04A8B724AF350CE77B4F49 /* Localizable.strings */ = {
+			isa = PBXVariantGroup;
+			children = (
+				83C56EA57E6207ACC88BAA66 /* de */,
+				F6DCB9A8F75D3049F3BB5A77 /* en */,
+				7C71D9C58DF73C4F78B8F6B5 /* vi */,
+			);
+			name = Localizable.strings;
+			sourceTree = "<group>";
+		};
+/* End PBXVariantGroup section */
+
 /* Begin XCBuildConfiguration section */
 		2B3CBFE9DB35C24F38786305 /* Debug */ = {
 			isa = XCBuildConfiguration;
+			baseConfigurationReference = 613869CBFB04499AB5D25BD1 /* Debug.xcconfig */;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGNING_ALLOWED = NO;
 				CODE_SIGNING_REQUIRED = NO;
 				CODE_SIGN_IDENTITY = "";
-				GENERATE_INFOPLIST_FILE = YES;
-				INFOPLIST_KEY_AdminAPIURL = "http://localhost:3001";
-				INFOPLIST_KEY_CFBundleURLTypes = "[[\"CFBundleURLName\": \"com.lamynee.LamyneeBooking\", \"CFBundleURLSchemes\": [\"com.lamynee.LamyneeBooking\"]]]";
-				INFOPLIST_KEY_NSAppTransportSecurity = "[\"NSAllowsArbitraryLoads\": true]";
-				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
-				INFOPLIST_KEY_UISupportedInterfaceOrientations = UIInterfaceOrientationPortrait;
-				IOSAppKey = 7f8e9d0c1b2a3c4d5e6f78901234567890abcdef1234567890abcdef12345678;
+				INFOPLIST_FILE = "$(SRCROOT)/LamyneeBooking/Info.plist";
 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				KNOWN_REGIONS = "en de vi";
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
@@ -392,19 +452,15 @@
 		};
 		CE1455DECBE568C87D119C0B /* Release */ = {
 			isa = XCBuildConfiguration;
+			baseConfigurationReference = AE205C2B7ADD44D0034C01DC /* Release.xcconfig */;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGNING_ALLOWED = NO;
 				CODE_SIGNING_REQUIRED = NO;
 				CODE_SIGN_IDENTITY = "";
-				GENERATE_INFOPLIST_FILE = YES;
-				INFOPLIST_KEY_AdminAPIURL = "http://localhost:3001";
-				INFOPLIST_KEY_CFBundleURLTypes = "[[\"CFBundleURLName\": \"com.lamynee.LamyneeBooking\", \"CFBundleURLSchemes\": [\"com.lamynee.LamyneeBooking\"]]]";
-				INFOPLIST_KEY_NSAppTransportSecurity = "[\"NSAllowsArbitraryLoads\": true]";
-				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
-				INFOPLIST_KEY_UISupportedInterfaceOrientations = UIInterfaceOrientationPortrait;
-				IOSAppKey = 7f8e9d0c1b2a3c4d5e6f78901234567890abcdef1234567890abcdef12345678;
+				INFOPLIST_FILE = "$(SRCROOT)/LamyneeBooking/Info.plist";
 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				KNOWN_REGIONS = "en de vi";
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",

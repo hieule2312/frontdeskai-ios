@@ -1,8 +1,7 @@
 // Configuration settings for Debug builds
 // Copy Secrets.xcconfig.example to Secrets.xcconfig and fill in values
 
-#include? "Secrets.xcconfig"
+#include? "Configs/Secrets.xcconfig"
 
-// Default values for local development
-ADMIN_API_URL = http:/$()/localhost:3001
-IOS_APP_KEY = development-key-replace-me
+// All secret values (ADMIN_API_URL, IOS_APP_KEY) live in Secrets.xcconfig.
+// Do not add fallback defaults here — they defeat the purpose of isolating secrets.

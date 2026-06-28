@@ -34,6 +34,25 @@ struct DashboardView: View {
                         .tint(Color.appPrimary)
                         .scaleEffect(1.2)
                     Spacer()
+                } else if let error = viewModel.loadError {
+                    Spacer()
+                    VStack(spacing: 12) {
+                        Image(systemName: "exclamationmark.triangle")
+                            .font(.system(size: 40))
+                            .foregroundColor(.orange)
+                        Text(error)
+                            .font(.system(size: 14))
+                            .foregroundColor(.slate600)
+                            .multilineTextAlignment(.center)
+                            .padding(.horizontal, 32)
+                        Button("Retry") {
+                            if let salon = authViewModel.selectedSalon {
+                                Task { await viewModel.loadCalendarData(salonId: salon.id) }
+                            }
+                        }
+                        .buttonStyle(.borderedProminent)
+                    }
+                    Spacer()
                 } else {
                     if viewModel.viewType == .agenda {
                         AgendaListView(viewModel: viewModel)

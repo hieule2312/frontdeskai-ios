@@ -104,7 +104,7 @@ class LamyneeAPIService: ObservableObject {
     // MARK: - Authentication
     
     func signInWithApple(idToken: String, accessToken: String?) async throws -> AuthSession {
-        let url = URL(string: "\(adminAPIURL)/api/auth/signin")!
+        let url = URL(string: "\(adminAPIURL)/api/ios/auth/signin")!
         let body: [String: Any] = [
             "provider": "apple",
             "id_token": idToken,
@@ -123,7 +123,7 @@ class LamyneeAPIService: ObservableObject {
     }
     
     func signInWithGoogle(idToken: String) async throws -> AuthSession {
-        let url = URL(string: "\(adminAPIURL)/api/auth/signin")!
+        let url = URL(string: "\(adminAPIURL)/api/ios/auth/signin")!
         let body: [String: Any] = [
             "provider": "google",
             "id_token": idToken
@@ -141,7 +141,7 @@ class LamyneeAPIService: ObservableObject {
     }
     
     func signInWithEmail(email: String, password: String) async throws -> AuthSession {
-        let url = URL(string: "\(adminAPIURL)/api/auth/signin")!
+        let url = URL(string: "\(adminAPIURL)/api/ios/auth/signin")!
         let body = ["email": email, "password": password]
         let bodyData = try isoEncoder.encode(body)
         let request = makeRequest(url: url, method: "POST", body: bodyData)
@@ -156,7 +156,7 @@ class LamyneeAPIService: ObservableObject {
     }
     
     func signOut() async throws {
-        let url = URL(string: "\(adminAPIURL)/api/auth/signout")!
+        let url = URL(string: "\(adminAPIURL)/api/ios/auth/signout")!
         let request = makeRequest(url: url, method: "POST")
         _ = try? await performRequestRaw(request)
     }
@@ -164,22 +164,34 @@ class LamyneeAPIService: ObservableObject {
     // MARK: - Salon Data
     
     func fetchSalons() async throws -> [Salon] {
-        let url = URL(string: "\(adminAPIURL)/api/salons")!
+        let url = URL(string: "\(adminAPIURL)/api/ios/salons")!
         let request = makeRequest(url: url)
-        return try await performRequest(request, as: [Salon].self)
+        let (data, _) = try await performRequestRaw(request)
+        let apiResponse = try isoDecoder.decode(APIResponse<Salon>.self, from: data)
+        return apiResponse.data ?? []
     }
     
     func fetchSalon(id: UUID) async throws -> Salon {
-        let url = URL(string: "\(adminAPIURL)/api/salons/\(id.uuidString)")!
+        let url = URL(string: "\(adminAPIURL)/api/ios/salons/\(id.uuidString)")!
         let request = makeRequest(url: url)
-        return try await performRequest(request, as: Salon.self)
+        let (data, _) = try await performRequestRaw(request)
+        let response = try isoDecoder.decode(SingleResponse<Salon>.self, from: data)
+        guard let salon = response.data else {
+            throw APIError.serverError("Salon not found in response")
+        }
+        return salon
     }
     
     func updateSalon(id: UUID, updates: [String: Any]) async throws -> Salon {
-        let url = URL(string: "\(adminAPIURL)/api/salons/\(id.uuidString)")!
+        let url = URL(string: "\(adminAPIURL)/api/ios/salons/\(id.uuidString)")!
         let bodyData = try JSONSerialization.data(withJSONObject: updates)
         let request = makeRequest(url: url, method: "PATCH", body: bodyData)
-        return try await performRequest(request, as: Salon.self)
+        let (data, _) = try await performRequestRaw(request)
+        let response = try isoDecoder.decode(SingleResponse<Salon>.self, from: data)
+        guard let salon = response.data else {
+            throw APIError.serverError("Salon not found in response")
+        }
+        return salon
     }
     
     // MARK: - Appointments
@@ -188,7 +200,7 @@ class LamyneeAPIService: ObservableObject {
         let formatter = ISO8601DateFormatter()
         formatter.formatOptions = [.withInternetDateTime]
         let dateString = formatter.string(from: date)
-        let url = URL(string: "\(adminAPIURL)/api/appointments?salon_id=\(salonId.uuidString)&date=\(dateString)")!
+        let url = URL(string: "\(adminAPIURL)/api/ios/appointments?salon_id=\(salonId.uuidString)&date=\(dateString)")!
         let request = makeRequest(url: url)
         let (data, _) = try await performRequestRaw(request)
         let apiResponse = try isoDecoder.decode(APIResponse<Appointment>.self, from: data)
@@ -196,14 +208,14 @@ class LamyneeAPIService: ObservableObject {
     }
     
     func createAppointment(_ payload: CreateAppointmentPayload) async throws -> Appointment {
-        let url = URL(string: "\(adminAPIURL)/api/appointments")!
+        let url = URL(string: "\(adminAPIURL)/api/ios/appointments")!
         let bodyData = try isoEncoder.encode(payload)
         let request = makeRequest(url: url, method: "POST", body: bodyData)
         return try await performRequest(request, as: Appointment.self)
     }
     
     func updateAppointmentStatus(id: UUID, status: AppointmentStatus) async throws -> Appointment {
-        let url = URL(string: "\(adminAPIURL)/api/appointments/\(id.uuidString)")!
+        let url = URL(string: "\(adminAPIURL)/api/ios/appointments/\(id.uuidString)")!
         let body = ["status": status.rawValue]
         let bodyData = try isoEncoder.encode(body)
         let request = makeRequest(url: url, method: "PATCH", body: bodyData)
@@ -211,7 +223,7 @@ class LamyneeAPIService: ObservableObject {
     }
     
     func deleteAppointment(id: UUID) async throws {
-        let url = URL(string: "\(adminAPIURL)/api/appointments/\(id.uuidString)")!
+        let url = URL(string: "\(adminAPIURL)/api/ios/appointments/\(id.uuidString)")!
         let request = makeRequest(url: url, method: "DELETE")
         _ = try await performRequestRaw(request)
     }
@@ -222,7 +234,7 @@ class LamyneeAPIService: ObservableObject {
         let formatter = ISO8601DateFormatter()
         formatter.formatOptions = [.withInternetDateTime]
         let dateString = formatter.string(from: date)
-        let url = URL(string: "\(adminAPIURL)/api/blocked-slots?salon_id=\(salonId.uuidString)&date=\(dateString)")!
+        let url = URL(string: "\(adminAPIURL)/api/ios/blocked-slots?salon_id=\(salonId.uuidString)&date=\(dateString)")!
         let request = makeRequest(url: url)
         let (data, _) = try await performRequestRaw(request)
         let apiResponse = try isoDecoder.decode(APIResponse<BlockedSlot>.self, from: data)
@@ -230,14 +242,14 @@ class LamyneeAPIService: ObservableObject {
     }
     
     func createBlockedSlot(_ payload: CreateBlockedSlotPayload) async throws -> BlockedSlot {
-        let url = URL(string: "\(adminAPIURL)/api/blocked-slots")!
+        let url = URL(string: "\(adminAPIURL)/api/ios/blocked-slots")!
         let bodyData = try isoEncoder.encode(payload)
         let request = makeRequest(url: url, method: "POST", body: bodyData)
         return try await performRequest(request, as: BlockedSlot.self)
     }
     
     func deleteBlockedSlot(id: UUID) async throws {
-        let url = URL(string: "\(adminAPIURL)/api/blocked-slots/\(id.uuidString)")!
+        let url = URL(string: "\(adminAPIURL)/api/ios/blocked-slots/\(id.uuidString)")!
         let request = makeRequest(url: url, method: "DELETE")
         _ = try await performRequestRaw(request)
     }
@@ -248,8 +260,9 @@ class LamyneeAPIService: ObservableObject {
         let url = URL(string: "\(adminAPIURL)/api/customers?salon_id=\(salonId.uuidString)")!
         let request = makeRequest(url: url)
         let (data, _) = try await performRequestRaw(request)
-        let apiResponse = try isoDecoder.decode(APIResponse<Customer>.self, from: data)
-        return apiResponse.data ?? []
+        // Existing /api/customers endpoint wraps the list under `customers`, not `data`.
+        let response = try isoDecoder.decode(CustomersListResponse.self, from: data)
+        return response.customers ?? []
     }
     
     func fetchCustomerDetail(id: UUID) async throws -> CustomerDetailResponse {
@@ -310,7 +323,7 @@ class LamyneeAPIService: ObservableObject {
     // MARK: - Services
     
     func fetchServices(salonId: UUID) async throws -> [Service] {
-        let url = URL(string: "\(adminAPIURL)/api/services?salon_id=\(salonId.uuidString)")!
+        let url = URL(string: "\(adminAPIURL)/api/ios/services?salon_id=\(salonId.uuidString)")!
         let request = makeRequest(url: url)
         let (data, _) = try await performRequestRaw(request)
         let apiResponse = try isoDecoder.decode(APIResponse<Service>.self, from: data)
@@ -318,21 +331,21 @@ class LamyneeAPIService: ObservableObject {
     }
     
     func createService(_ payload: CreateServicePayload) async throws -> Service {
-        let url = URL(string: "\(adminAPIURL)/api/services")!
+        let url = URL(string: "\(adminAPIURL)/api/ios/services")!
         let bodyData = try isoEncoder.encode(payload)
         let request = makeRequest(url: url, method: "POST", body: bodyData)
         return try await performRequest(request, as: Service.self)
     }
     
     func updateService(id: UUID, payload: CreateServicePayload) async throws -> Service {
-        let url = URL(string: "\(adminAPIURL)/api/services/\(id.uuidString)")!
+        let url = URL(string: "\(adminAPIURL)/api/ios/services/\(id.uuidString)")!
         let bodyData = try isoEncoder.encode(payload)
         let request = makeRequest(url: url, method: "PATCH", body: bodyData)
         return try await performRequest(request, as: Service.self)
     }
     
     func deleteService(id: UUID) async throws {
-        let url = URL(string: "\(adminAPIURL)/api/services/\(id.uuidString)")!
+        let url = URL(string: "\(adminAPIURL)/api/ios/services/\(id.uuidString)")!
         let request = makeRequest(url: url, method: "DELETE")
         _ = try await performRequestRaw(request)
     }
@@ -340,7 +353,7 @@ class LamyneeAPIService: ObservableObject {
     // MARK: - Employees
     
     func fetchEmployees(salonId: UUID) async throws -> [Employee] {
-        let url = URL(string: "\(adminAPIURL)/api/employees?salon_id=\(salonId.uuidString)")!
+        let url = URL(string: "\(adminAPIURL)/api/ios/employees?salon_id=\(salonId.uuidString)")!
         let request = makeRequest(url: url)
         let (data, _) = try await performRequestRaw(request)
         let apiResponse = try isoDecoder.decode(APIResponse<Employee>.self, from: data)
@@ -348,21 +361,21 @@ class LamyneeAPIService: ObservableObject {
     }
     
     func createEmployee(_ payload: CreateEmployeePayload) async throws -> Employee {
-        let url = URL(string: "\(adminAPIURL)/api/employees")!
+        let url = URL(string: "\(adminAPIURL)/api/ios/employees")!
         let bodyData = try isoEncoder.encode(payload)
         let request = makeRequest(url: url, method: "POST", body: bodyData)
         return try await performRequest(request, as: Employee.self)
     }
     
     func updateEmployee(id: UUID, payload: CreateEmployeePayload) async throws -> Employee {
-        let url = URL(string: "\(adminAPIURL)/api/employees/\(id.uuidString)")!
+        let url = URL(string: "\(adminAPIURL)/api/ios/employees/\(id.uuidString)")!
         let bodyData = try isoEncoder.encode(payload)
         let request = makeRequest(url: url, method: "PATCH", body: bodyData)
         return try await performRequest(request, as: Employee.self)
     }
     
     func deleteEmployee(id: UUID) async throws {
-        let url = URL(string: "\(adminAPIURL)/api/employees/\(id.uuidString)")!
+        let url = URL(string: "\(adminAPIURL)/api/ios/employees/\(id.uuidString)")!
         let request = makeRequest(url: url, method: "DELETE")
         _ = try await performRequestRaw(request)
     }
@@ -548,6 +561,12 @@ struct APIResponse<T: Codable>: Codable {
     let status: Int?
 }
 
+struct SingleResponse<T: Codable>: Codable {
+    let data: T?
+    let error: String?
+    let status: Int?
+}
+
 struct AgentMessagesResponse: Codable {
     let messages: [Message]?
     let history: [Message]?
@@ -561,6 +580,10 @@ struct CustomerDetailResponse: Codable {
     let customer: Customer
     let analytics: CustomerAnalytics
     let appointments: [CustomerAppointmentRecord]
+}
+
+struct CustomersListResponse: Codable {
+    let customers: [Customer]?
 }
 
 struct CustomerAnalytics: Codable {

@@ -79,6 +79,7 @@ class DashboardViewModel: ObservableObject {
             
         } catch {
             self.loadError = "Failed to load calendar: \(error.localizedDescription)"
+            print("[DashboardViewModel] error: \(error)")
         }
         
         self.isLoading = false
