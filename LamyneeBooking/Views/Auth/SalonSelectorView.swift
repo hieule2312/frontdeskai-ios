@@ -4,7 +4,7 @@ struct SalonSelectorView: View {
     @EnvironmentObject var authViewModel: AuthViewModel
     
     var body: some View {
-        NavigationView {
+        NavigationStack {
             ZStack {
                 Color(hex: "F7F3F0")
                     .ignoresSafeArea()

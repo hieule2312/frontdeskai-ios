@@ -8,15 +8,16 @@ struct CalendarConfigView: View {
     @State private var leadTimeHours: Int = 2
     @State private var maxAdvanceDays: Int = 30
     @State private var multiEmployeeEnabled: Bool = false
-    @State private var maxEmployeesPerBooking: Int = 2
+    @State private var categoryBufferMinutes: Int = 15
     @State private var isLoading = false
+    @State private var hasLoadedConfig = false
     @State private var isSaving = false
     @State private var saveError: String? = nil
     
     private let apiService = LamyneeAPIService.shared
     
     var body: some View {
-        NavigationView {
+        NavigationStack {
             ZStack {
                 Color.appBackground.ignoresSafeArea()
                 
@@ -68,8 +69,8 @@ struct CalendarConfigView: View {
                             .tint(Color.appPrimary)
                             
                             if multiEmployeeEnabled {
-                                Stepper(value: $maxEmployeesPerBooking, in: 2...5) {
-                                    Text("Max \(maxEmployeesPerBooking) employees per booking")
+                                Stepper(value: $categoryBufferMinutes, in: 0...120, step: 5) {
+                                    Text("Category buffer: \(categoryBufferMinutes) min")
                                         .font(.system(size: 14, weight: .medium))
                                         .foregroundColor(.appForeground)
                                 }
@@ -104,7 +105,7 @@ struct CalendarConfigView: View {
                             Text("common.save".localized).bold()
                         }
                     }
-                    .disabled(isSaving)
+                    .disabled(isSaving || isLoading || !hasLoadedConfig)
                 }
             }
             .task { await loadConfig() }
@@ -139,14 +140,18 @@ struct CalendarConfigView: View {
     private func loadConfig() async {
         guard let salonId = authViewModel.selectedSalon?.id else { return }
         isLoading = true
+        hasLoadedConfig = false
+        saveError = nil
         do {
             let config = try await apiService.fetchSalonConfig(salonId: salonId)
             bufferTime = config.bufferTimeMinutes ?? 15
             leadTimeHours = config.minBookingLeadTimeHours ?? 2
             maxAdvanceDays = config.maxBookingAdvanceDays ?? 30
             multiEmployeeEnabled = config.multiEmployeeEnabled ?? false
-            maxEmployeesPerBooking = config.maxEmployeesPerBooking ?? 2
+            categoryBufferMinutes = config.categoryBufferMinutes ?? 15
+            hasLoadedConfig = true
         } catch {
+            saveError = error.localizedDescription
             // Use salon defaults
             if let salon = authViewModel.selectedSalon {
                 bufferTime = salon.bufferTimeMinutes
@@ -158,14 +163,14 @@ struct CalendarConfigView: View {
     }
     
     private func saveConfig() async {
-        guard let salonId = authViewModel.selectedSalon?.id else { return }
+        guard !isSaving, hasLoadedConfig, authViewModel.isOwnerOrAdmin, let salonId = authViewModel.selectedSalon?.id else { return }
         isSaving = true
         saveError = nil
         do {
             let config = SalonConfig(
                 salonId: salonId,
                 multiEmployeeEnabled: multiEmployeeEnabled,
-                maxEmployeesPerBooking: maxEmployeesPerBooking,
+                categoryBufferMinutes: categoryBufferMinutes,
                 bufferTimeMinutes: bufferTime,
                 minBookingLeadTimeHours: leadTimeHours,
                 maxBookingAdvanceDays: maxAdvanceDays

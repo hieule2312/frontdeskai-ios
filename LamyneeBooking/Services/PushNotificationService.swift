@@ -1,5 +1,6 @@
 import Foundation
 import UserNotifications
+import UIKit
 
 @MainActor
 class PushNotificationService: ObservableObject {
@@ -7,6 +8,16 @@ class PushNotificationService: ObservableObject {
     
     @Published var unreadCount: Int = 0
     @Published var notifications: [AppNotification] = []
+    @Published var loadError: String?
+    private var activeSalonId: UUID?
+
+    func requestPermission() async {
+        do {
+            if try await UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .badge, .sound]) {
+                await MainActor.run { UIApplication.shared.registerForRemoteNotifications() }
+            }
+        } catch { loadError = error.localizedDescription }
+    }
     
     private let apiService = LamyneeAPIService.shared
     private var pollingTask: Task<Void, Never>? = nil
@@ -39,10 +50,13 @@ class PushNotificationService: ObservableObject {
     
     func loadNotifications(salonId: UUID) async {
         do {
-            notifications = try await apiService.fetchNotifications(salonId: salonId)
+            let fetched = try await apiService.fetchNotifications(salonId: salonId)
+            guard !Task.isCancelled, activeSalonId == salonId else { return }
+            notifications = fetched
+            loadError = nil
             unreadCount = notifications.filter { $0.readAt == nil }.count
         } catch {
-            print("[PushNotification] Failed to load: \(error.localizedDescription)")
+            loadError = error.localizedDescription
         }
     }
     
@@ -52,7 +66,7 @@ class PushNotificationService: ObservableObject {
             for id in ids {
                 if let idx = notifications.firstIndex(where: { $0.id == id }) {
                     // Mark locally
-                    notifications.remove(at: idx)
+                    notifications[idx].readAt = Date()
                 }
             }
             unreadCount = notifications.filter { $0.readAt == nil }.count
@@ -71,6 +85,8 @@ class PushNotificationService: ObservableObject {
     // MARK: - Polling for Notifications
     
     func startPolling(salonId: UUID) {
+        if activeSalonId != salonId { notifications = []; unreadCount = 0 }
+        activeSalonId = salonId
         pollingTask?.cancel()
         pollingTask = Task {
             while !Task.isCancelled {
@@ -83,6 +99,14 @@ class PushNotificationService: ObservableObject {
     func stopPolling() {
         pollingTask?.cancel()
         pollingTask = nil
+    }
+
+    func reset() {
+        stopPolling()
+        activeSalonId = nil
+        notifications = []
+        unreadCount = 0
+        loadError = nil
     }
     
     // MARK: - Local Notifications Scheduling

@@ -18,7 +18,7 @@ struct CustomerDetailView: View {
     var current: CustomerRow { viewModel.rows.first(where: { $0.id == row.id }) ?? row }
 
     var body: some View {
-        NavigationView {
+        NavigationStack {
             ZStack {
                 Color.appBackground.ignoresSafeArea()
 

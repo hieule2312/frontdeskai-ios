@@ -4,6 +4,8 @@ struct ChatView: View {
     @ObservedObject var viewModel: InboxViewModel
     let customer: Customer
     @Environment(\.dismiss) private var dismiss
+    @FocusState private var composerFocused: Bool
+    @State private var showCustomer = false
 
     var body: some View {
         let currentCustomer = viewModel.selectedCustomer ?? customer
@@ -22,15 +24,23 @@ struct ChatView: View {
                                 if index == 0 || isDifferentDay(msg.createdAt, prev: viewModel.messages[index - 1].createdAt) {
                                     ChatDateSeparator(date: msg.createdAt)
                                 }
-                                MessageBubble(message: msg)
-                                    .id(msg.id)
+                                Group {
+                                    if TemplateMessageBubble.templateName(msg.content) != nil {
+                                        TemplateMessageBubble(message: msg)
+                                    } else {
+                                        MessageBubble(message: msg)
+                                    }
+                                }
+                                .id(msg.id)
                             }
                         }
                         .padding(.horizontal, 16)
                         .padding(.top, 16)
                         .padding(.bottom, 24)
                     }
-                    .onChange(of: viewModel.messages) { _ in
+                    .scrollDismissesKeyboard(.interactively)
+                    .defaultScrollAnchor(.bottom)
+                    .onChange(of: viewModel.messages) { _, _ in
                         if let last = viewModel.messages.last {
                             withAnimation(.easeOut(duration: 0.25)) {
                                 proxy.scrollTo(last.id, anchor: .bottom)
@@ -44,12 +54,16 @@ struct ChatView: View {
                     }
                 }
 
+            }
+            .safeAreaInset(edge: .bottom, spacing: 0) {
                 // ── Chat input bar ─────────────────────────────────────────
                 // bg-white border-t #d6cfc9 p-4
                 HStack(spacing: 10) {
                     // Input: bg-slate-50 border-slate-200 rounded-full px-6 py-3 focus: border-#d18a90
-                    TextField("Type a message…", text: $viewModel.newMessageText)
-                        .font(.system(size: 14))
+                    TextField("Type a message…", text: $viewModel.newMessageText, axis: .vertical)
+                        .lineLimit(1...5)
+                        .focused($composerFocused)
+                        .font(.body)
                         .foregroundColor(.appForeground)
                         .padding(.horizontal, 20)
                         .padding(.vertical, 13)
@@ -84,18 +98,16 @@ struct ChatView: View {
             }
         }
         .navigationBarTitleDisplayMode(.inline)
-        .navigationBarBackButtonHidden(true)
+        .toolbar(.hidden, for: .tabBar)
+        .sheet(isPresented: $showCustomer) { CustomerProfileSheet(customer: currentCustomer) }
+        .alert("Message error", isPresented: Binding(get: { viewModel.loadError != nil }, set: { if !$0 { viewModel.loadError = nil } })) {
+            Button("OK") { viewModel.loadError = nil }
+        } message: { Text(viewModel.loadError ?? "") }
         .toolbar {
             // ── Leading: back + avatar + name/status ──────────────────────
-            ToolbarItem(placement: .navigationBarLeading) {
+            ToolbarItem(placement: .principal) {
+                Button { showCustomer = true } label: {
                 HStack(spacing: 8) {
-                    Button { dismiss() } label: {
-                        HStack(spacing: 2) {
-                            Image(systemName: "chevron.left")
-                                .font(.system(size: 17, weight: .bold))
-                        }
-                        .foregroundColor(.accentButton)
-                    }
 
                     // Avatar: w-32 h-32 rounded-full bg-#f7f3f0 border-2 border-#d18a90
                     ZStack {
@@ -120,6 +132,7 @@ struct ChatView: View {
                 }
             }
 
+            }
             // ── Trailing: AI / Takeover toggle ────────────────────────────
             // Matches web handoff toggle button exactly
             ToolbarItem(placement: .navigationBarTrailing) {
@@ -224,8 +237,15 @@ struct MessageBubble: View {
             if message.direction == .outbound { Spacer(minLength: 60) }
 
             VStack(alignment: message.direction == .inbound ? .leading : .trailing, spacing: 3) {
+                VStack(alignment: .trailing, spacing: 6) {
                 Text(message.content)
-                    .font(.system(size: 14))
+                    .textSelection(.enabled)
+                    .font(.body)
+                Text(formatTime(message.createdAt))
+                    .font(.caption2)
+                    .foregroundStyle(message.direction == .inbound ? Color.slate400 : Color.white.opacity(0.7))
+                }
+                    .contextMenu { Button("Copy", systemImage: "doc.on.doc") { UIPasteboard.general.string = message.content } }
                     .foregroundColor(textColor)
                     .padding(.horizontal, 16)
                     .padding(.vertical, 12)
@@ -237,9 +257,7 @@ struct MessageBubble: View {
                     )
                     .shadow(color: Color.black.opacity(0.04), radius: 3, x: 0, y: 1)
 
-                Text(formatTime(message.createdAt))
-                    .font(.system(size: 9, weight: .medium))
-                    .foregroundColor(message.direction == .inbound ? Color.slate400 : Color.white.opacity(0.7))
+
             }
             .frame(maxWidth: UIScreen.main.bounds.width * 0.75, alignment: message.direction == .inbound ? .leading : .trailing)
 

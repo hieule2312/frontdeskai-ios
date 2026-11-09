@@ -21,6 +21,7 @@ class ServicesViewModel: ObservableObject {
     @Published var formError: String? = nil
 
     private let apiService = LamyneeAPIService.shared
+    private var creationRequestID = UUID()
 
     var grouped: [(category: String, services: [Service])] {
         let dict = Dictionary(grouping: services, by: { $0.category })
@@ -61,7 +62,8 @@ class ServicesViewModel: ObservableObject {
                 salePrice: salePrice,
                 durationMinutes: duration,
                 description: formDescription.isEmpty ? nil : formDescription,
-                employeeIds: formEmployeeIds.isEmpty ? nil : formEmployeeIds
+                employeeIds: formEmployeeIds.isEmpty ? nil : formEmployeeIds,
+                id: selectedService == nil ? creationRequestID : nil
             )
 
             if let editing = selectedService {
@@ -107,6 +109,7 @@ class ServicesViewModel: ObservableObject {
     }
 
     func clearForm() {
+        creationRequestID = UUID()
         formName = ""; formCategory = ""; formPrice = ""; formSalePrice = ""
         formDuration = ""; formDescription = ""; formEmployeeIds = []
         formError = nil

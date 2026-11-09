@@ -4,7 +4,7 @@
 PRODUCT_BUNDLE_IDENTIFIER = com.lamynee.LamyneeBooking
 
 // iOS Deployment Target
-IPHONEOS_DEPLOYMENT_TARGET = 17.0
+IPHONEOS_DEPLOYMENT_TARGET = 18.0
 
 // Swift Language Version
 SWIFT_VERSION = 5.0

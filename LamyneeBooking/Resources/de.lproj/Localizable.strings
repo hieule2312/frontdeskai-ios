@@ -4,6 +4,26 @@
 "tab.customers" = "Kunden";
 "tab.analytics" = "Analysen";
 "tab.settings" = "Einstellungen";
+"Calendar" = "Kalender";
+"Inbox" = "Posteingang";
+"Customers" = "Kunden";
+"Analytics" = "Analysen";
+"Settings" = "Einstellungen";
+"Day" = "Tag";
+"3-Day" = "3 Tage";
+"All" = "Alle";
+"AI Chats" = "KI-Chats";
+"Automated" = "Automatisch";
+"Profile" = "Profil";
+"Notifications" = "Mitteilungen";
+"Done" = "Fertig";
+"Today" = "Heute";
+"Booking confirmed" = "Termin bestätigt";
+"Booking cancelled" = "Termin abgesagt";
+"Booking notification" = "Terminbenachrichtigung";
+"An appointment confirmation was sent to this customer." = "Eine Terminbestätigung wurde an diesen Kunden gesendet.";
+"An appointment cancellation was sent to this customer." = "Eine Terminabsage wurde an diesen Kunden gesendet.";
+"An automated booking notification was sent to this customer." = "Eine automatische Terminbenachrichtigung wurde an diesen Kunden gesendet.";
 
 /* Auth */
 "auth.welcome" = "Willkommen zurück";

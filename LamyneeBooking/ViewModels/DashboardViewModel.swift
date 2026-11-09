@@ -2,8 +2,8 @@ import Foundation
 import SwiftUI
 
 enum CalendarViewType: String, CaseIterable {
-    case agenda = "Agenda"
-    case columns = "Team Grid"
+    case day = "Day"
+    case threeDay = "3-Day"
 }
 
 @MainActor
@@ -26,7 +26,19 @@ class DashboardViewModel: ObservableObject {
         }
     }
     
-    @Published var viewType: CalendarViewType = .agenda
+    @Published var viewType: CalendarViewType = .day {
+        didSet {
+            if let id = currentSalonId { Task { await loadCalendarData(salonId: id) } }
+        }
+    }
+    @Published var salon: Salon?
+    private var loadGeneration = 0
+
+    var daysInView: [Date] {
+        (0..<(viewType == .day ? 1 : 3)).compactMap {
+            Calendar.current.date(byAdding: .day, value: $0, to: currentDate)
+        }
+    }
     @Published var searchText = ""
     @Published var selectedAppointment: Appointment? = nil
     @Published var selectedBlockedSlot: BlockedSlot? = nil
@@ -60,24 +72,41 @@ class DashboardViewModel: ObservableObject {
     
     func loadCalendarData(salonId: UUID) async {
         self.currentSalonId = salonId
+        loadGeneration += 1
+        let generation = loadGeneration
+        let days = daysInView
         self.loadError = nil
-        self.isLoading = true
+        self.isLoading = appointments.isEmpty
+        defer { if generation == loadGeneration { isLoading = false } }
         
         do {
             // Fetch all data in parallel
             async let fetchedEmployees = apiService.fetchEmployees(salonId: salonId)
             async let fetchedServices = apiService.fetchServices(salonId: salonId)
             async let fetchedCustomers = apiService.fetchCustomers(salonId: salonId)
-            async let fetchedAppts = apiService.fetchAppointments(salonId: salonId, date: currentDate)
-            async let fetchedBlocked = apiService.fetchBlockedSlots(salonId: salonId, date: currentDate)
-            
-            self.employees = try await fetchedEmployees.filter { $0.role != "admin" }.sorted { $0.name < $1.name }
-            self.services = try await fetchedServices
-            self.customers = try await fetchedCustomers
-            self.appointments = try await fetchedAppts.filter { $0.status != .cancelled }.sorted { $0.startTime < $1.startTime }
-            self.blockedSlots = try await fetchedBlocked
+            async let fetchedSalon = apiService.fetchSalon(id: salonId)
+            var allAppointments: [Appointment] = []
+            var allBlocks: [BlockedSlot] = []
+            for day in days {
+                async let appts = apiService.fetchAppointments(salonId: salonId, date: day)
+                async let blocks = apiService.fetchBlockedSlots(salonId: salonId, date: day)
+                allAppointments += try await appts
+                allBlocks += try await blocks
+            }
+            let loadedEmployees = try await fetchedEmployees
+            let loadedServices = try await fetchedServices
+            let loadedCustomers = try await fetchedCustomers
+            let loadedSalon = try await fetchedSalon
+            guard generation == loadGeneration else { return }
+            self.salon = loadedSalon
+            self.employees = loadedEmployees.filter { $0.role != "admin" }.sorted { $0.name < $1.name }
+            self.services = loadedServices
+            self.customers = loadedCustomers
+            self.appointments = Array(Dictionary(allAppointments.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first }).values).sorted { $0.startTime < $1.startTime }
+            self.blockedSlots = Array(Dictionary(allBlocks.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first }).values)
             
         } catch {
+            guard generation == loadGeneration else { return }
             self.loadError = "Failed to load calendar: \(error.localizedDescription)"
             print("[DashboardViewModel] error: \(error)")
         }
@@ -87,7 +116,7 @@ class DashboardViewModel: ObservableObject {
     
     // MARK: - Appointment Operations
     
-    func createAppointment(customerId: UUID, employeeId: UUID?, serviceIds: [UUID], date: Date, startTime: String, notes: String) async -> Bool {
+    func createAppointment(customerId: UUID, employeeId: UUID?, serviceIds: [UUID], date: Date, startTime: String, notes: String, durationMinutes: Int? = nil, requestId: UUID = UUID()) async -> Bool {
         guard let salonId = currentSalonId else { return false }
         
         let calendar = Calendar.current
@@ -102,8 +131,8 @@ class DashboardViewModel: ObservableObject {
         
         // Sum durations
         let selectedServices = services.filter { serviceIds.contains($0.id) }
-        let totalDuration = selectedServices.reduce(0) { $0 + $1.durationMinutes }
-        let totalPrice = selectedServices.reduce(0.0) { $0 + $1.price }
+        let totalDuration = durationMinutes ?? selectedServices.reduce(0) { $0 + $1.durationMinutes }
+        let totalPrice = selectedServices.reduce(0.0) { $0 + $1.effectivePrice }
         
         let end = calendar.date(byAdding: .minute, value: totalDuration, to: start)!
         
@@ -118,7 +147,8 @@ class DashboardViewModel: ObservableObject {
                 totalPrice: totalPrice,
                 bookingSource: "owner",
                 serviceIds: serviceIds.isEmpty ? nil : serviceIds,
-                notes: notes.isEmpty ? nil : notes
+                notes: notes.isEmpty ? nil : notes,
+                id: requestId
             )
             
             _ = try await apiService.createAppointment(payload)
@@ -130,7 +160,48 @@ class DashboardViewModel: ObservableObject {
         }
     }
     
-    func createBlockedSlot(employeeId: UUID?, date: Date, startTime: String, endTime: String, reason: String) async -> Bool {
+    func saveAppointment(_ appointment: Appointment, employeeId: UUID?, date: Date, startTime: String, status: AppointmentStatus, notes: String, durationMinutes: Int) async -> Bool {
+        guard let start = Calendar.current.date(bySettingHour: CalendarLayout.minutes(startTime) / 60, minute: CalendarLayout.minutes(startTime) % 60, second: 0, of: date),
+              let end = Calendar.current.date(byAdding: .minute, value: durationMinutes, to: start), durationMinutes >= 15 else { return false }
+        do {
+            var fields: [String: Any] = ["status": status.rawValue]
+            if start != appointment.startTime || end != appointment.endTime || employeeId != appointment.employeeId {
+                fields["start_time"] = isoFormatter.string(from: start)
+                fields["end_time"] = isoFormatter.string(from: end)
+                fields["employee_id"] = employeeId?.uuidString ?? NSNull()
+            }
+            let updated = try await apiService.updateAppointment(id: appointment.id, fields: fields)
+            guard updated.startTime == start, updated.endTime == end, updated.employeeId == employeeId else {
+                loadError = "The server did not apply the schedule change. Please contact your administrator."
+                return false
+            }
+            if notes != appointment.customerNotes {
+                _ = try await apiService.updateCustomer(id: appointment.customerId, fields: ["notes": notes])
+            }
+            if let id = currentSalonId { await loadCalendarData(salonId: id) }
+            return true
+        } catch { loadError = error.localizedDescription; return false }
+    }
+
+    func updateBlockedSlot(_ block: BlockedSlot, employeeId: UUID?, date: Date, startTime: String, endTime: String, reason: String) async -> Bool {
+        let startMinutes = CalendarLayout.minutes(startTime)
+        let endMinutes = CalendarLayout.minutes(endTime)
+        guard endMinutes > startMinutes,
+              let start = Calendar.current.date(bySettingHour: startMinutes / 60, minute: startMinutes % 60, second: 0, of: date),
+              let end = Calendar.current.date(bySettingHour: endMinutes / 60, minute: endMinutes % 60, second: 0, of: date),
+              let salonId = currentSalonId else { return false }
+        do {
+            let updated = try await apiService.updateBlockedSlot(id: block.id, payload: CreateBlockedSlotPayload(salonId: salonId, employeeId: employeeId, startTime: start, endTime: end, reason: reason))
+            guard updated.employeeId == employeeId, updated.startTime == start, updated.endTime == end else {
+                loadError = "The server did not apply the time-off change. Please refresh and try again."
+                return false
+            }
+            await loadCalendarData(salonId: salonId)
+            return true
+        } catch { loadError = error.localizedDescription; return false }
+    }
+
+    func createBlockedSlot(employeeId: UUID?, date: Date, startTime: String, endTime: String, reason: String, requestId: UUID = UUID()) async -> Bool {
         guard let salonId = currentSalonId else { return false }
         
         let calendar = Calendar.current
@@ -156,7 +227,8 @@ class DashboardViewModel: ObservableObject {
                 employeeId: employeeId,
                 startTime: start,
                 endTime: end,
-                reason: reason.isEmpty ? nil : reason
+                reason: reason.isEmpty ? nil : reason,
+                id: requestId
             )
             _ = try await apiService.createBlockedSlot(payload)
             await loadCalendarData(salonId: salonId)
@@ -215,7 +287,7 @@ class DashboardViewModel: ObservableObject {
     func completeAllTodayConfirmed() async -> Bool {
         guard let salonId = currentSalonId else { return false }
         
-        let todayAppts = appointments.filter { $0.status == .confirmed }
+        let todayAppts = appointments.filter { $0.status == .confirmed && Calendar.current.isDate($0.startTime, inSameDayAs: currentDate) }
         if todayAppts.isEmpty { return true }
         
         do {

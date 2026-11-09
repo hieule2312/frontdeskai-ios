@@ -3,6 +3,8 @@ import SwiftUI
 struct CustomerListView: View {
     @StateObject private var viewModel = CustomersViewModel()
     @EnvironmentObject var authViewModel: AuthViewModel
+    @State private var pendingBlacklist: CustomerRow?
+    @EnvironmentObject private var navigation: AppNavigation
 
     var body: some View {
         ZStack {
@@ -16,8 +18,8 @@ struct CustomerListView: View {
                         .foregroundColor(Color.slate400)
                 }
             } else {
-                ScrollView {
-                    VStack(spacing: 0) {
+                List {
+                    Section {
 
                         // ── KPI Cards ──────────────────────────────────────
                         ScrollView(.horizontal, showsIndicators: false) {
@@ -79,28 +81,9 @@ struct CustomerListView: View {
                         }
 
                         // ── Search bar ─────────────────────────────────────
-                        HStack(spacing: 8) {
-                            Image(systemName: "magnifyingglass")
-                                .font(.system(size: 14, weight: .semibold))
-                                .foregroundColor(Color.slate400)
-                            TextField("Search by name, phone…", text: $viewModel.searchText)
-                                .font(.system(size: 14))
-                                .foregroundColor(.appForeground)
-                            if !viewModel.searchText.isEmpty {
-                                Button { viewModel.searchText = "" } label: {
-                                    Image(systemName: "xmark.circle.fill")
-                                        .foregroundColor(Color.slate300)
-                                }
-                            }
-                        }
-                        .padding(.horizontal, 14)
-                        .padding(.vertical, 11)
-                        .background(Color.appCard)
-                        .overlay(RoundedRectangle(cornerRadius: 12).stroke(Color.appBorder, lineWidth: 1))
-                        .clipShape(RoundedRectangle(cornerRadius: 12))
-                        .padding(.horizontal, 16)
-                        .padding(.bottom, 12)
 
+
+                    }
                         // ── Customer rows ──────────────────────────────────
                         if viewModel.filtered.isEmpty {
                             VStack(spacing: 12) {
@@ -113,17 +96,37 @@ struct CustomerListView: View {
                             }
                             .padding(.top, 40)
                         } else {
-                            LazyVStack(spacing: 8) {
+                            Group {
                                 ForEach(viewModel.filtered) { row in
                                     CustomerRowCard(row: row)
                                         .onTapGesture { viewModel.selectedRow = row }
-                                        .padding(.horizontal, 16)
+                                        .listRowSeparator(.hidden)
+                                        .swipeActions(edge: .leading, allowsFullSwipe: false) {
+                                            Button("Message", systemImage: "bubble.left") { navigation.customerId = row.id; navigation.selectedTab = 1 }.tint(.appPrimary)
+                                            if let url = URL(string: "tel:\(row.phoneNumber.filter { $0.isNumber || $0 == "+" })") { Link("Call", destination: url).tint(.statusCompleted) }
+                                        }
+                                        .swipeActions(allowsFullSwipe: false) {
+                                            Button(row.isBlacklisted ? "Unblacklist" : "Blacklist", systemImage: "nosign") { pendingBlacklist = row }.tint(.statusNoShow)
+                                            Button(row.aiHandoffMode == .manual ? "Give to AI" : "Take over", systemImage: "cpu") { Task { await viewModel.toggleHandoff(row) } }.tint(.appPrimary)
+                                        }
+                                        .contextMenu {
+                                            Button("Customer details", systemImage: "person.text.rectangle") { viewModel.selectedRow = row }
+                                            Button("Copy phone", systemImage: "doc.on.doc") { UIPasteboard.general.string = row.phoneNumber }
+                                            Button(row.isBlacklisted ? "Unblacklist" : "Blacklist", systemImage: "nosign", role: .destructive) { pendingBlacklist = row }
+                                        }
                                 }
                             }
                             .padding(.bottom, 24)
                         }
-                    }
                 }
+            }
+        }
+        .searchable(text: $viewModel.searchText, prompt: "Search customers")
+        .modernSearch()
+        .refreshable { if let id = authViewModel.selectedSalon?.id { await viewModel.load(salonId: id) } }
+        .confirmationDialog("Change blacklist status?", isPresented: Binding(get: { pendingBlacklist != nil }, set: { if !$0 { pendingBlacklist = nil } }), titleVisibility: .visible) {
+            if let row = pendingBlacklist {
+                Button(row.isBlacklisted ? "Unblacklist" : "Blacklist", role: .destructive) { Task { await viewModel.toggleBlacklist(row) } }
             }
         }
         .navigationTitle("Customers")

@@ -3,6 +3,8 @@ import SwiftUI
 struct ServicesView: View {
     @StateObject private var viewModel = ServicesViewModel()
     @EnvironmentObject var authViewModel: AuthViewModel
+    @State private var pendingDelete: Service?
+    @State private var searchText = ""
 
     var body: some View {
         ZStack {
@@ -17,18 +19,25 @@ struct ServicesView: View {
                     Text("Tap + to add your first service").font(.system(size: 13)).foregroundColor(Color.slate400)
                 }
             } else {
-                ScrollView {
-                    LazyVStack(spacing: 0, pinnedViews: [.sectionHeaders]) {
+                List {
+                    Group {
                         ForEach(viewModel.grouped, id: \.category) { group in
                             Section {
-                                VStack(spacing: 8) {
-                                    ForEach(group.services) { service in
-                                        ServiceCard(service: service)
-                                            .onTapGesture { viewModel.openEditSheet(service) }
-                                            .padding(.horizontal, 16)
-                                    }
+                                ForEach(group.services.filter { searchText.isEmpty || $0.name.localizedCaseInsensitiveContains(searchText) || $0.category.localizedCaseInsensitiveContains(searchText) }) { service in
+                                    ServiceCard(service: service)
+                                        .onTapGesture { viewModel.openEditSheet(service) }
+                                        .listRowBackground(Color.clear)
+                                        .listRowSeparator(.hidden)
+                                        .swipeActions(allowsFullSwipe: false) {
+                                            Button("Delete", systemImage: "trash", role: .destructive) { pendingDelete = service }
+                                            Button("Edit", systemImage: "pencil") { viewModel.openEditSheet(service) }.tint(.appPrimary)
+                                        }
+                                        .contextMenu {
+                                            Button("Edit", systemImage: "pencil") { viewModel.openEditSheet(service) }
+                                            Button("Duplicate", systemImage: "plus.square.on.square") { viewModel.openEditSheet(service); viewModel.selectedService = nil; viewModel.formName += " (copy)" }
+                                            Button("Delete", systemImage: "trash", role: .destructive) { pendingDelete = service }
+                                        }
                                 }
-                                .padding(.vertical, 8)
                             } header: {
                                 // Category section header — matches web: text-xs font-semibold text-gray-400 uppercase
                                 HStack {
@@ -48,6 +57,16 @@ struct ServicesView: View {
                         }
                         Spacer(minLength: 40)
                     }
+                }
+            }
+        }
+        .searchable(text: $searchText, prompt: "Search services")
+        .modernSearch()
+        .refreshable { if let id = authViewModel.selectedSalon?.id { await viewModel.load(salonId: id) } }
+        .confirmationDialog("Delete this service?", isPresented: Binding(get: { pendingDelete != nil }, set: { if !$0 { pendingDelete = nil } }), titleVisibility: .visible) {
+            if let service = pendingDelete {
+                Button("Delete", role: .destructive) {
+                    if let id = authViewModel.selectedSalon?.id { Task { await viewModel.deleteService(service, salonId: id) } }
                 }
             }
         }
@@ -163,7 +182,7 @@ struct ServiceFormSheet: View {
     var isEditing: Bool { viewModel.selectedService != nil }
 
     var body: some View {
-        NavigationView {
+        NavigationStack {
             ZStack {
                 Color.appBackground.ignoresSafeArea()
 

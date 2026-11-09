@@ -4,6 +4,26 @@
 "tab.customers" = "Customers";
 "tab.analytics" = "Analytics";
 "tab.settings" = "Settings";
+"Calendar" = "Calendar";
+"Inbox" = "Inbox";
+"Customers" = "Customers";
+"Analytics" = "Analytics";
+"Settings" = "Settings";
+"Day" = "Day";
+"3-Day" = "3-Day";
+"All" = "All";
+"AI Chats" = "AI Chats";
+"Automated" = "Automated";
+"Profile" = "Profile";
+"Notifications" = "Notifications";
+"Done" = "Done";
+"Today" = "Today";
+"Booking confirmed" = "Booking confirmed";
+"Booking cancelled" = "Booking cancelled";
+"Booking notification" = "Booking notification";
+"An appointment confirmation was sent to this customer." = "An appointment confirmation was sent to this customer.";
+"An appointment cancellation was sent to this customer." = "An appointment cancellation was sent to this customer.";
+"An automated booking notification was sent to this customer." = "An automated booking notification was sent to this customer.";
 
 /* Auth */
 "auth.welcome" = "Welcome Back";

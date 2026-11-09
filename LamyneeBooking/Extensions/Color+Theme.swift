@@ -104,18 +104,18 @@ enum EmployeeColorPalette {
     ]
 
     static func color(for id: UUID) -> Color {
-        let key = id.uuidString
+        let key = id.uuidString.lowercased()
         var hash = 0
-        for char in key.unicodeScalars {
-            hash = Int(char.value) &+ ((hash << 5) &- hash)
+        for char in key.utf16 {
+            hash = Int(char) + Int(Int32(truncatingIfNeeded: hash) &<< 5) - hash
         }
         return colors[abs(hash) % colors.count]
     }
 
     static func color(for idString: String) -> Color {
         var hash = 0
-        for char in idString.unicodeScalars {
-            hash = Int(char.value) &+ ((hash << 5) &- hash)
+        for char in idString.utf16 {
+            hash = Int(char) + Int(Int32(truncatingIfNeeded: hash) &<< 5) - hash
         }
         return colors[abs(hash) % colors.count]
     }
@@ -141,8 +141,8 @@ enum CategoryColorPalette {
         let key = category.lowercased().trimmingCharacters(in: .whitespaces)
         if key.isEmpty { return Color(hex: "94A3B8") }
         var hash = 0
-        for char in key.unicodeScalars {
-            hash = Int(char.value) &+ ((hash << 5) &- hash)
+        for char in key.utf16 {
+            hash = Int(char) + Int(Int32(truncatingIfNeeded: hash) &<< 5) - hash
         }
         return colors[abs(hash) % colors.count]
     }
@@ -198,7 +198,7 @@ extension AppointmentStatus {
         case .pending:   return .statusPendingBorder
         case .confirmed: return Color(hex: "E2E8F0")
         case .completed: return .statusCompletedBorder
-        case .cancelled: return Color(hex: "CBD5E1")
+        case .cancelled: return .slate200
         case .noShow:    return .statusNoShowBorder
         }
     }

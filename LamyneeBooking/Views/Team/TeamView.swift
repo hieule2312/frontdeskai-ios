@@ -3,6 +3,7 @@ import SwiftUI
 struct TeamView: View {
     @StateObject private var viewModel = TeamViewModel()
     @EnvironmentObject var authViewModel: AuthViewModel
+    @State private var pendingDelete: Employee?
 
     private let weekdayOrder = ["monday","tuesday","wednesday","thursday","friday","saturday","sunday"]
 
@@ -18,8 +19,8 @@ struct TeamView: View {
                     Text("No team members yet").font(.system(size: 16, weight: .bold)).foregroundColor(Color.slate400)
                 }
             } else {
-                ScrollView {
-                    LazyVStack(spacing: 12) {
+                List {
+                    Group {
                         ForEach(viewModel.employees) { emp in
                             EmployeeCard(
                                 employee: emp,
@@ -31,12 +32,31 @@ struct TeamView: View {
                                     }
                                 }
                             )
-                            .padding(.horizontal, 16)
+                            .listRowSeparator(.hidden)
+                            .listRowBackground(Color.clear)
+                            .swipeActions(allowsFullSwipe: false) {
+                                if authViewModel.isOwnerOrAdmin {
+                                    Button("Delete", systemImage: "trash", role: .destructive) { pendingDelete = emp }
+                                    Button("Edit", systemImage: "pencil") { viewModel.openEditSheet(emp) }.tint(.appPrimary)
+                                }
+                            }
+                            .contextMenu {
+                                if authViewModel.isOwnerOrAdmin {
+                                    Button("Edit", systemImage: "pencil") { viewModel.openEditSheet(emp) }
+                                    Button("Delete", systemImage: "trash", role: .destructive) { pendingDelete = emp }
+                                }
+                            }
                         }
                         Spacer(minLength: 40)
                     }
                     .padding(.top, 16)
                 }
+            }
+        }
+        .refreshable { if let id = authViewModel.selectedSalon?.id { await viewModel.load(salonId: id) } }
+        .confirmationDialog("Remove this team member?", isPresented: Binding(get: { pendingDelete != nil }, set: { if !$0 { pendingDelete = nil } }), titleVisibility: .visible) {
+            if let employee = pendingDelete {
+                Button("Remove", role: .destructive) { if let id = authViewModel.selectedSalon?.id { Task { await viewModel.deleteEmployee(employee, salonId: id) } } }
             }
         }
         .navigationTitle("Team")
@@ -198,7 +218,7 @@ struct TeamMemberFormSheet: View {
     var isEditing: Bool { viewModel.selectedEmployee != nil }
 
     var body: some View {
-        NavigationView {
+        NavigationStack {
             ZStack {
                 Color.appBackground.ignoresSafeArea()
 

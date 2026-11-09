@@ -8,6 +8,7 @@ struct Employee: Identifiable, Codable, Equatable {
     let email: String?
     let role: String
     let workingHours: [String: OpeningPeriod]?
+    var specialHours: [SpecialHoursOverride]? = nil
     let createdAt: Date
     
     enum CodingKeys: String, CodingKey {
@@ -18,6 +19,7 @@ struct Employee: Identifiable, Codable, Equatable {
         case email
         case role
         case workingHours = "working_hours"
+        case specialHours = "special_hours"
         case createdAt = "created_at"
     }
     
@@ -34,12 +36,14 @@ struct Employee: Identifiable, Codable, Equatable {
         // Backend stores working hours as { day: { starttime, endtime } }.
         // iOS UI uses { day: { open, close, closed } }.
         workingHours = try Self.decodeHours(from: container, forKey: .workingHours)
+        specialHours = try container.decodeIfPresent([SpecialHoursOverride].self, forKey: .specialHours)
     }
     
     private static func decodeHours(from container: KeyedDecodingContainer<CodingKeys>, forKey key: CodingKeys) throws -> [String: OpeningPeriod]? {
         guard container.contains(key) else { return nil }
         // Try iOS format first
-        if let value = try? container.decode([String: OpeningPeriod].self, forKey: key) {
+        if let value = try? container.decode([String: OpeningPeriod].self, forKey: key),
+           value.values.contains(where: { $0.open != nil || $0.close != nil || $0.closed != nil }) {
             return value
         }
         // Try backend format { day: { starttime, endtime } }

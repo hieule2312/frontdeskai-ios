@@ -4,6 +4,7 @@ import UserNotifications
 @main
 struct LamyneeBookingApp: App {
     @StateObject private var authViewModel = AuthViewModel()
+    @ObservedObject private var localization = LocalizationManager.shared
     @UIApplicationDelegateAdaptor(AppDelegate.self) var appDelegate
     
     var body: some Scene {
@@ -11,6 +12,8 @@ struct LamyneeBookingApp: App {
             ContentView()
                 .environmentObject(authViewModel)
                 .preferredColorScheme(.light)
+                .tint(.appPrimary)
+                .environment(\.locale, Locale(identifier: localization.currentLanguage.rawValue))
         }
     }
 }
@@ -41,28 +44,8 @@ struct ContentView: View {
     
     private func handleDeepLink(_ url: URL) {
         // Handle OAuth callback deep links
-        // Expected format: lamyneebooking://auth/callback?provider=google&id_token=xxx
-        guard let components = URLComponents(url: url, resolvingAgainstBaseURL: true),
-              let host = components.host else { return }
-        
-        if host == "auth" || url.path.contains("callback") {
-            let params = Dictionary(uniqueKeysWithValues:
-                (components.queryItems ?? []).compactMap { item in
-                    item.value.map { (item.name, $0) }
-                }
-            )
-            
-            if let provider = params["provider"], let idToken = params["id_token"] {
-                switch provider {
-                case "google":
-                    authViewModel.handleGoogleSignIn(idToken: idToken)
-                case "apple":
-                    authViewModel.handleAppleSignIn(idToken: idToken, accessToken: params["access_token"])
-                default:
-                    break
-                }
-            }
-        }
+        // Expected format: lamyneebooking://auth/callback?code=xxx
+        authViewModel.handleOAuthCallback(url)
     }
 }
 
@@ -71,7 +54,6 @@ struct ContentView: View {
 class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCenterDelegate {
     func application(_ application: UIApplication, didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?) -> Bool {
         UNUserNotificationCenter.current().delegate = self
-        registerForPushNotifications()
         return true
     }
     

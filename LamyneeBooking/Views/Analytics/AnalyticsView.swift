@@ -1,4 +1,5 @@
 import SwiftUI
+import Charts
 
 struct AnalyticsView: View {
     @StateObject private var viewModel = AnalyticsViewModel()
@@ -318,29 +319,23 @@ struct RevenueBarChart: View {
                 .font(.system(size: 14, weight: .bold))
                 .foregroundColor(.appForeground)
 
-            let maxRev = stats.map { $0.revenue }.max() ?? 1
-            ScrollView(.horizontal, showsIndicators: false) {
-                HStack(alignment: .bottom, spacing: 8) {
-                    ForEach(stats) { stat in
-                        VStack(spacing: 4) {
-                            if stat.revenue > 0 {
-                                Text(String(format: "€%.0f", stat.revenue))
-                                    .font(.system(size: 8, weight: .semibold))
-                                    .foregroundColor(Color.slate500)
-                                    .lineLimit(1)
-                            }
-                            RoundedRectangle(cornerRadius: 4)
-                                .fill(Color.appPrimary)
-                                .frame(width: 28, height: max(4, maxBarHeight * (stat.revenue / maxRev)))
-                            Text(shortDate(stat.date))
-                                .font(.system(size: 8))
-                                .foregroundColor(Color.slate400)
-                        }
+            Chart(stats) { stat in
+                BarMark(x: .value("Date", stat.date, unit: .day), y: .value("Revenue", stat.revenue))
+                    .foregroundStyle(Color.appPrimary)
+                    .cornerRadius(4)
+                    .accessibilityLabel(stat.date.formatted(date: .abbreviated, time: .omitted))
+                    .accessibilityValue(stat.revenue.formatted(.currency(code: "EUR")))
+            }
+            .chartYAxis {
+                AxisMarks(position: .leading) { value in
+                    AxisGridLine().foregroundStyle(Color.slate100)
+                    AxisValueLabel {
+                        if let amount = value.as(Double.self) { Text(amount.formatted(.currency(code: "EUR").precision(.fractionLength(0)))) }
                     }
                 }
-                .frame(minWidth: UIScreen.main.bounds.width - 64)
-                .padding(.vertical, 4)
             }
+            .chartXAxis { AxisMarks(values: .automatic(desiredCount: 5)) { _ in AxisValueLabel(format: .dateTime.day().month(.abbreviated)) } }
+            .frame(height: 180)
         }
         .padding(16)
         .background(Color.appCard)

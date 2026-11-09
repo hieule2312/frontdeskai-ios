@@ -5,7 +5,7 @@ let package = Package(
     name: "LamyneeBooking",
     defaultLocalization: "en",
     platforms: [
-        .iOS(.v17)
+        .iOS(.v18)
     ],
     products: [
         .library(

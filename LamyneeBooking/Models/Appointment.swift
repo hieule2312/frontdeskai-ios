@@ -18,6 +18,10 @@ struct Appointment: Identifiable, Codable, Equatable {
     let customerPhone: String?
     let services: [String]? // Custom decoder extracts this from appointment_services
     let serviceIds: [UUID]?
+    var bookingGroupId: UUID? = nil
+    var customerIsBlacklisted = false
+    var serviceCategories: [String] = []
+    var decodedCustomerNotes: String? = nil
     
     enum CodingKeys: String, CodingKey {
         case id
@@ -31,6 +35,7 @@ struct Appointment: Identifiable, Codable, Equatable {
         case createdAt = "created_at"
         case reminderSentAt = "reminder_sent_at"
         case bookingSource = "booking_source"
+        case bookingGroupId = "booking_group_id"
         
         // Aliased nested decoding keys
         case customer = "customers"
@@ -68,11 +73,14 @@ struct Appointment: Identifiable, Codable, Equatable {
         createdAt = try container.decode(Date.self, forKey: .createdAt)
         reminderSentAt = try container.decodeIfPresent(Date.self, forKey: .reminderSentAt)
         bookingSource = try container.decodeIfPresent(BookingSource.self, forKey: .bookingSource)
+        bookingGroupId = try container.decodeIfPresent(UUID.self, forKey: .bookingGroupId)
         
         // Decode nested customer info
         if let customerObj = try? container.decode(NestedCustomer.self, forKey: .customer) {
             customerName = customerObj.name
             customerPhone = customerObj.phoneNumber
+            customerIsBlacklisted = customerObj.isBlacklisted ?? false
+            decodedCustomerNotes = customerObj.notes
         } else {
             customerName = nil
             customerPhone = nil
@@ -82,6 +90,7 @@ struct Appointment: Identifiable, Codable, Equatable {
         if let servicesList = try? container.decode([NestedAppointmentService].self, forKey: .appointmentServices) {
             services = servicesList.compactMap { $0.service?.name }
             serviceIds = servicesList.compactMap { $0.serviceId }
+            serviceCategories = servicesList.compactMap { $0.service }.map { $0.category ?? "" }
         } else {
             services = nil
             serviceIds = nil
@@ -132,10 +141,13 @@ enum BookingSource: String, Codable {
 private struct NestedCustomer: Codable {
     let name: String?
     let phoneNumber: String
+    let isBlacklisted: Bool?
+    let notes: String?
     
     enum CodingKeys: String, CodingKey {
-        case name
+        case name, notes
         case phoneNumber = "phone_number"
+        case isBlacklisted = "is_blacklisted"
     }
 }
 
@@ -151,4 +163,5 @@ private struct NestedAppointmentService: Codable {
 
 private struct NestedService: Codable {
     let name: String
+    let category: String?
 }

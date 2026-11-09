@@ -6,18 +6,19 @@ struct LoginView: View {
     @State private var email = ""
     @State private var password = ""
     @State private var showBypass = false
+    @State private var rawNonce: String?
     
     var body: some View {
         ZStack {
             // Elegant background champagne mesh
-            Color(hex: "F7F3F0")
+            Color.slate50
                 .ignoresSafeArea()
             
             // Decorative background lights
             VStack {
                 HStack {
                     Circle()
-                        .fill(Color(hex: "D18A90").opacity(0.12))
+                        .fill(Color.appPrimary.opacity(0.05))
                         .frame(width: 320, height: 320)
                         .blur(radius: 80)
                         .offset(x: -80, y: -80)
@@ -27,7 +28,7 @@ struct LoginView: View {
                 HStack {
                     Spacer()
                     Circle()
-                        .fill(Color(hex: "D4A5C9").opacity(0.1))
+                        .fill(Color.blue.opacity(0.05))
                         .frame(width: 320, height: 320)
                         .blur(radius: 80)
                         .offset(x: 80, y: 80)
@@ -35,6 +36,7 @@ struct LoginView: View {
             }
             .ignoresSafeArea()
             
+            ScrollView {
             VStack(spacing: 32) {
                 Spacer()
                 
@@ -42,9 +44,9 @@ struct LoginView: View {
                 VStack(spacing: 16) {
                     // Logo Box — bg-appPrimary matching web
                     ZStack {
-                        RoundedRectangle(cornerRadius: 24, style: .continuous)
+                        RoundedRectangle(cornerRadius: 16, style: .continuous)
                             .fill(Color.appPrimary)
-                            .frame(width: 80, height: 80)
+                            .frame(width: 64, height: 64)
                             .shadow(color: Color.appPrimary.opacity(0.3), radius: 15, x: 0, y: 10)
                         
                         Text("L")
@@ -52,16 +54,13 @@ struct LoginView: View {
                             .foregroundColor(.white)
                     }
                     
-                    Text("Lamynee Booking")
-                        .font(.system(size: 32, weight: .black))
-                        .foregroundColor(Color(hex: "1E293B"))
+                    (Text("Lamynee ").foregroundColor(.slate900) + Text("Booking").foregroundColor(.appPrimary))
+                        .font(.system(size: 30, weight: .black))
                         .tracking(-0.5)
                     
                     Text("Salon Owner Portal")
-                        .font(.system(size: 16, weight: .semibold))
-                        .foregroundColor(Color(hex: "64748B"))
-                        .tracking(1.5)
-                        .textCase(.uppercase)
+                        .font(.body.weight(.medium))
+                        .foregroundColor(Color.slate500)
                 }
                 .padding(.top, 40)
                 
@@ -87,8 +86,13 @@ struct LoginView: View {
                         request.requestedScopes = [.email, .fullName]
                         // Store random nonce value in request (required by Supabase)
                         // In actual application, retrieve/store a cryptographic nonce
-                        let nonce = "secure-random-nonce-key-placeholder"
-                        request.nonce = nonce
+                        guard let nonce = try? AuthenticationNonce.generate() else {
+                            authViewModel.authError = "Unable to start secure sign-in. Please try again."
+                            rawNonce = nil
+                            return
+                        }
+                        rawNonce = nonce
+                        request.nonce = AuthenticationNonce.hash(nonce)
                     } onCompletion: { result in
                         switch result {
                         case .success(let authorization):
@@ -97,7 +101,9 @@ struct LoginView: View {
                                let identityTokenString = String(data: identityTokenData, encoding: .utf8) {
                                 
                                 let authorizationCode = appleIDCredential.authorizationCode != nil ? String(data: appleIDCredential.authorizationCode!, encoding: .utf8) : nil
-                                authViewModel.handleAppleSignIn(idToken: identityTokenString, accessToken: authorizationCode)
+                                guard let nonce = rawNonce else { return }
+                                rawNonce = nil
+                                authViewModel.handleAppleSignIn(idToken: identityTokenString, accessToken: authorizationCode, nonce: nonce)
                             }
                         case .failure(let error):
                             print("Apple authorization failed: \(error.localizedDescription)")
@@ -125,6 +131,10 @@ struct LoginView: View {
                         .shadow(color: Color.appPrimary.opacity(0.25), radius: 8, x: 0, y: 4)
                     }
                     
+                    #if DEBUG
+                    Button("Open local backend · real data") { authViewModel.startLocalDevelopment() }
+                        .font(.subheadline.weight(.semibold))
+                        .disabled(authViewModel.isLoading)
                     // Local Developer Bypass Panel
                     VStack(spacing: 12) {
                         Button {
@@ -189,11 +199,13 @@ struct LoginView: View {
                         }
                     }
                     .padding(.top, 6)
+                    #endif
                 }
-                .padding(28)
+                .padding(32)
                 .background(Color.white)
-                .clipShape(RoundedRectangle(cornerRadius: 32, style: .continuous))
-                .shadow(color: Color.black.opacity(0.04), radius: 25, x: 0, y: 15)
+                .clipShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
+                .overlay(RoundedRectangle(cornerRadius: 24).stroke(Color.slate100))
+                .shadow(color: Color.black.opacity(0.05), radius: 25, x: 0, y: 20)
                 .padding(.horizontal, 20)
                 
                 // Role Guard Error Display
@@ -231,6 +243,8 @@ struct LoginView: View {
                 .padding(.bottom, 20)
             }
             
+            }
+            .scrollDismissesKeyboard(.interactively)
             // Loading Overlay
             if authViewModel.isLoading {
                 ZStack {

@@ -4,90 +4,56 @@ import UIKit
 struct MainTabView: View {
     @EnvironmentObject var authViewModel: AuthViewModel
     @StateObject private var notificationService = PushNotificationService.shared
-    @State private var selectedTab = 0
+    @StateObject private var navigation = AppNavigation()
 
-    init() {
-        let appearance = UITabBarAppearance()
-        appearance.configureWithOpaqueBackground()
-        appearance.backgroundColor = UIColor(Color.appCard)
-
-        // Unselected
-        appearance.stackedLayoutAppearance.normal.iconColor = UIColor(Color.slate400)
-        appearance.stackedLayoutAppearance.normal.titleTextAttributes = [
-            .foregroundColor: UIColor(Color.slate400),
-            .font: UIFont.systemFont(ofSize: 10, weight: .semibold)
-        ]
-        // Selected — Rosewood primary
-        appearance.stackedLayoutAppearance.selected.iconColor = UIColor(Color.appPrimary)
-        appearance.stackedLayoutAppearance.selected.titleTextAttributes = [
-            .foregroundColor: UIColor(Color.appPrimary),
-            .font: UIFont.systemFont(ofSize: 10, weight: .bold)
-        ]
-        // Top separator line — brand border
-        appearance.shadowColor = UIColor(Color.appBorder)
-
-        UITabBar.appearance().standardAppearance = appearance
-        UITabBar.appearance().scrollEdgeAppearance = appearance
-    }
+    @Environment(\.scenePhase) private var scenePhase
 
     var body: some View {
-        TabView(selection: $selectedTab) {
+        TabView(selection: $navigation.selectedTab) {
 
             // ── Tab 0: Calendar ────────────────────────────────────────────────
-            NavigationView {
-                DashboardView()
+            Tab("Calendar", systemImage: "calendar", value: 0) {
+                NavigationStack { DashboardView().toolbar { ShellToolbar() } }
             }
-            .navigationViewStyle(.stack)
-            .tabItem {
-                Label("Calendar", systemImage: "calendar")
-            }
-            .tag(0)
 
             // ── Tab 1: Inbox ───────────────────────────────────────────────────
-            NavigationView {
-                ConversationListView()
-            }
-            .navigationViewStyle(.stack)
-            .tabItem {
-                Label("Inbox", systemImage: "bubble.left.and.bubble.right.fill")
-            }
-            .badge(notificationService.unreadCount > 0 ? notificationService.unreadCount : 0)
-            .tag(1)
+            if authViewModel.isOwnerOrAdmin {
+                Tab("Inbox", systemImage: "bubble.left.and.bubble.right.fill", value: 1) {
+                    NavigationStack { ConversationListView().toolbar { ShellToolbar() } }
+                }
+                .badge(notificationService.notifications.filter { $0.type == "message_attention" && $0.readAt == nil }.count)
 
             // ── Tab 2: Customers ───────────────────────────────────────────────
-            NavigationView {
-                CustomerListView()
-            }
-            .navigationViewStyle(.stack)
-            .tabItem {
-                Label("Customers", systemImage: "person.2.fill")
-            }
-            .tag(2)
+                Tab("Customers", systemImage: "person.2.fill", value: 2) {
+                    NavigationStack { CustomerListView().toolbar { ShellToolbar() } }
+                }
 
             // ── Tab 3: Analytics ───────────────────────────────────────────────
-            NavigationView {
-                AnalyticsView()
+                Tab("Analytics", systemImage: "chart.bar.fill", value: 3) {
+                    NavigationStack { AnalyticsView().toolbar { ShellToolbar() } }
+                }
             }
-            .navigationViewStyle(.stack)
-            .tabItem {
-                Label("Analytics", systemImage: "chart.bar.fill")
-            }
-            .tag(3)
 
             // ── Tab 4: Settings ────────────────────────────────────────────────
-            NavigationView {
-                SettingsView()
+            Tab("Settings", systemImage: "gearshape.fill", value: 4) {
+                NavigationStack { SettingsView() }
             }
-            .navigationViewStyle(.stack)
-            .tabItem {
-                Label("Settings", systemImage: "gearshape.fill")
-            }
-            .tag(4)
         }
-        .accentColor(.appPrimary)
-        .onAppear {
-            if let salonId = authViewModel.selectedSalon?.id {
+        .id(authViewModel.selectedSalon?.id)
+        .tabViewStyle(.sidebarAdaptable)
+        .tint(.appPrimary)
+        .modernTabBar()
+        .environmentObject(navigation)
+        .onChange(of: scenePhase) { _, phase in
+            if phase == .active, authViewModel.isOwnerOrAdmin, let id = authViewModel.selectedSalon?.id {
+                notificationService.startPolling(salonId: id)
+            } else { notificationService.stopPolling() }
+        }
+        .task(id: authViewModel.selectedSalon?.id) {
+            if authViewModel.isOwnerOrAdmin, let salonId = authViewModel.selectedSalon?.id {
                 notificationService.startPolling(salonId: salonId)
+            } else {
+                notificationService.stopPolling()
             }
         }
         .onDisappear {
@@ -305,11 +271,6 @@ struct SettingsView: View {
         .sheet(isPresented: $showCalendarConfig) {
             CalendarConfigView()
                 .environmentObject(authViewModel)
-        }
-        .onAppear {
-            if let salonId = authViewModel.selectedSalon?.id {
-                notificationService.startPolling(salonId: salonId)
-            }
         }
     }
 

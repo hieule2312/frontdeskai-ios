@@ -6,7 +6,7 @@ targets:
   LamyneeBooking:
     type: application
     platform: iOS
-    deploymentTarget: "17.0"
+    deploymentTarget: "18.0"
     sources:
       - path: LamyneeBooking
         excludes:
@@ -18,11 +18,58 @@ targets:
       base:
         INFOPLIST_FILE: $(SRCROOT)/LamyneeBooking/Info.plist
         PRODUCT_BUNDLE_IDENTIFIER: com.lamynee.LamyneeBooking
+        CODE_SIGN_ENTITLEMENTS[sdk=iphonesimulator*]: Configs/Simulator.entitlements
         CODE_SIGN_IDENTITY: ""
         CODE_SIGNING_REQUIRED: NO
         CODE_SIGNING_ALLOWED: NO
+        CODE_SIGNING_ALLOWED[sdk=iphonesimulator*]: YES
+        CODE_SIGNING_REQUIRED[sdk=iphonesimulator*]: NO
+        CODE_SIGN_IDENTITY[sdk=iphonesimulator*]: "-"
         
         # Known localizations
         KNOWN_REGIONS: "en de vi"
     dependencies: []
+  LamyneeBookingTests:
+    type: bundle.unit-test
+    platform: iOS
+    deploymentTarget: "18.0"
+    sources:
+      - path: LamyneeBookingTests
+    dependencies:
+      - target: LamyneeBooking
+    settings:
+      base:
+        GENERATE_INFOPLIST_FILE: YES
+        CODE_SIGNING_ALLOWED: NO
+        CODE_SIGNING_ALLOWED[sdk=iphonesimulator*]: YES
+        CODE_SIGNING_REQUIRED[sdk=iphonesimulator*]: NO
+        CODE_SIGN_IDENTITY[sdk=iphonesimulator*]: "-"
+        PRODUCT_BUNDLE_IDENTIFIER: com.lamynee.LamyneeBookingTests
+  LamyneeBookingUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    deploymentTarget: "18.0"
+    sources:
+      - path: LamyneeBookingUITests
+    dependencies:
+      - target: LamyneeBooking
+    settings:
+      base:
+        GENERATE_INFOPLIST_FILE: YES
+        CODE_SIGNING_ALLOWED: NO
+        CODE_SIGNING_ALLOWED[sdk=iphonesimulator*]: YES
+        CODE_SIGNING_REQUIRED[sdk=iphonesimulator*]: NO
+        CODE_SIGN_IDENTITY[sdk=iphonesimulator*]: "-"
+        PRODUCT_BUNDLE_IDENTIFIER: com.lamynee.LamyneeBookingUITests
+schemes:
+  LamyneeBooking:
+    build:
+      targets:
+        LamyneeBooking: all
+        LamyneeBookingTests: [test]
+        LamyneeBookingUITests: [test]
+    test:
+      targets:
+        - LamyneeBookingTests
+        - LamyneeBookingUITests
 packages: {}

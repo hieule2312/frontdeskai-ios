@@ -75,9 +75,9 @@ Web uses `Inter` font. iOS equivalent: `.system` font with matching weights.
 | `rounded-sm` | 8px | `cornerRadius: 8` |
 | `rounded-md` | 12px | `cornerRadius: 12` |
 | `rounded-lg` | 16px | `cornerRadius: 16` |
-| `rounded-xl` | 20px | `cornerRadius: 20` (or `.continuous`) |
-| `rounded-2xl` | 24px | `cornerRadius: 24, style: .continuous` |
-| `rounded-3xl` | 32px | `cornerRadius: 32, style: .continuous` |
+| `rounded-xl` | 12px | `cornerRadius: 12` (or `.continuous`) |
+| `rounded-2xl` | 16px | `cornerRadius: 16, style: .continuous` |
+| `rounded-3xl` | 24px | `cornerRadius: 24, style: .continuous` |
 | `rounded-full` | 9999px | `.clipShape(Capsule())` or `Circle()` |
 
 ---

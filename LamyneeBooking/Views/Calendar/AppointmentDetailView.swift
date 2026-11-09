@@ -17,6 +17,7 @@ struct AppointmentDetailView: View {
     
     // Form States
     @State private var isBlockType = false
+    @State private var creationRequestID = UUID()
     @State private var selectedCustomerId: UUID? = nil
     @State private var customerSearchQuery = ""
     @State private var selectedEmployeeId: UUID? = nil
@@ -36,11 +37,30 @@ struct AppointmentDetailView: View {
     @State private var newCustEmail = ""
     
     @State private var isSaving = false
+    @State private var confirmDelete = false
+    @State private var confirmCreate = false
+    @State private var durationOffset = 0
+    @State private var showCustomerProfile = false
+    @State private var originalSignature: String?
+    @State private var confirmDiscard = false
+    @State private var isAllDay = false
+
+    private var formSignature: String {
+        [String(isBlockType), selectedCustomerId?.uuidString ?? "", selectedEmployeeId?.uuidString ?? "", selectedServiceIds.map(\.uuidString).sorted().joined(), String(selectedDate.timeIntervalSince1970), startTime, endTime, notes, blockReason, String(isAllStaffBlock), apptStatus.rawValue, String(durationOffset), String(isAllDay)].joined(separator: "|")
+    }
+    private var isDirty: Bool { originalSignature.map { $0 != formSignature } ?? false }
+
+    private var totalDuration: Int {
+        let base = appointment.map { Int($0.endTime.timeIntervalSince($0.startTime) / 60) } ?? viewModel.services.filter { selectedServiceIds.contains($0.id) }.reduce(0) { $0 + $1.durationMinutes }
+        return max(15, base + durationOffset)
+    }
     
-    private let timeSlots = ["08:00", "08:30", "09:00", "09:30", "10:00", "10:30", "11:00", "11:30", "12:00", "12:30", "13:00", "13:30", "14:00", "14:30", "15:00", "15:30", "16:00", "16:30", "17:00", "17:30", "18:00", "18:30", "19:00", "19:30", "20:00", "20:30", "21:00", "21:30", "22:00"]
+    private var timeSlots: [String] {
+        Array(Set((0..<96).map { String(format: "%02d:%02d", $0 / 4, ($0 % 4) * 15) } + [startTime, endTime])).sorted()
+    }
     
     var body: some View {
-        NavigationView {
+        NavigationStack {
             ZStack {
                 Color(hex: "FFFAFA").ignoresSafeArea()
                 
@@ -62,6 +82,7 @@ struct AppointmentDetailView: View {
                             TextField("Reason (e.g. Lunch Break)", text: $blockReason)
                             
                             Toggle("All Staff", isOn: $isAllStaffBlock)
+                            Toggle("All day", isOn: $isAllDay)
                             
                             if !isAllStaffBlock {
                                 Picker("Staff Member", selection: $selectedEmployeeId) {
@@ -76,15 +97,12 @@ struct AppointmentDetailView: View {
                         Section(header: Text("Schedule")) {
                             DatePicker("Date", selection: $selectedDate, displayedComponents: .date)
                             
-                            Picker("Start Time", selection: $startTime) {
-                                ForEach(timeSlots, id: \.self) { slot in
-                                    Text(slot).tag(slot)
+                            if !isAllDay {
+                                Picker("Start Time", selection: $startTime) {
+                                    ForEach(timeSlots, id: \.self) { slot in Text(slot).tag(slot) }
                                 }
-                            }
-                            
-                            Picker("End Time", selection: $endTime) {
-                                ForEach(timeSlots, id: \.self) { slot in
-                                    Text(slot).tag(slot)
+                                Picker("End Time", selection: $endTime) {
+                                    ForEach(timeSlots, id: \.self) { slot in Text(slot).tag(slot) }
                                 }
                             }
                         }
@@ -95,6 +113,7 @@ struct AppointmentDetailView: View {
                                 Text(appointment?.customerName ?? "Walk-in")
                                     .font(.headline)
                                     .foregroundColor(Color(hex: "2D1B24"))
+                                Button("Customer info & appointment history", systemImage: "person.text.rectangle") { showCustomerProfile = true }
                             }
                             
                             Section(header: Text("Status & Staff")) {
@@ -245,6 +264,33 @@ struct AppointmentDetailView: View {
                             }
                         }
                         
+                        Section("Schedule & total") {
+                            if isEditing {
+                                DatePicker("Date", selection: $selectedDate, displayedComponents: .date)
+                                Picker("Start time", selection: $startTime) {
+                                    ForEach(timeSlots, id: \.self) { Text($0).tag($0) }
+                                }
+                            }
+                            LabeledContent("Duration", value: "\(totalDuration) min")
+                            HStack {
+                                Button("−15 min") { durationOffset -= 15 }
+                                    .disabled(totalDuration <= 15)
+                                Spacer()
+                                Button("+15 min") { durationOffset += 15 }
+                            }
+                            .buttonStyle(.bordered)
+                            if let price = appointment?.totalPrice {
+                                LabeledContent("Total", value: price.formatted(.currency(code: "EUR")))
+                            } else {
+                                LabeledContent("Total", value: viewModel.services.filter { selectedServiceIds.contains($0.id) }.reduce(0) { $0 + $1.effectivePrice }.formatted(.currency(code: "EUR")))
+                            }
+                            if appointment?.customerIsBlacklisted == true {
+                                Label("This customer is blacklisted", systemImage: "exclamationmark.triangle.fill").foregroundStyle(Color.statusNoShow)
+                            }
+                            if let phone = appointment?.customerPhone, let url = URL(string: "tel:\(phone.filter { $0.isNumber || $0 == "+" })") {
+                                Link("Call customer", destination: url)
+                            }
+                        }
                         Section(header: Text("Client Notes")) {
                             TextEditor(text: $notes)
                                 .frame(height: 80)
@@ -254,14 +300,14 @@ struct AppointmentDetailView: View {
                     if isEditing {
                         Section {
                             Button(role: .destructive) {
-                                performDelete()
+                                confirmDelete = true
                             } label: {
                                 HStack {
                                     Spacer()
                                     if isBlockType {
                                         Text("Delete Blocked Slot")
                                     } else {
-                                        Text("Cancel Appointment Booking")
+                                        Text("Delete appointment")
                                     }
                                     Spacer()
                                 }
@@ -283,29 +329,52 @@ struct AppointmentDetailView: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .navigationBarLeading) {
-                    Button("Cancel") {
-                        dismiss()
+                    Button("Cancel", role: .cancel) {
+                        if isDirty { confirmDiscard = true } else { dismiss() }
                     }
                 }
                 ToolbarItem(placement: .navigationBarTrailing) {
                     Button("Save") {
-                        performSave()
+                        if isEditing || isBlockType { performSave() } else { confirmCreate = true }
                     }
                     .bold()
                     .disabled(isSaveDisabled)
                 }
             }
             .onAppear {
+                guard originalSignature == nil else { return }
                 setupEditForm()
+                originalSignature = formSignature
             }
+            .disabled(isSaving)
+            .interactiveDismissDisabled(isDirty || isSaving)
+            .confirmationDialog("Discard your changes?", isPresented: $confirmDiscard, titleVisibility: .visible) {
+                Button("Discard changes", role: .destructive) { dismiss() }
+            }
+            .sheet(isPresented: $showCustomerProfile) {
+                if let customer = viewModel.customers.first(where: { $0.id == selectedCustomerId }) {
+                    CustomerProfileSheet(customer: customer)
+                }
+            }
+            .confirmationDialog("Delete this event? This cannot be undone.", isPresented: $confirmDelete, titleVisibility: .visible) {
+                Button("Delete", role: .destructive) { performDelete() }
+            }
+            .confirmationDialog("Create appointment for \(selectedDate.formatted(date: .abbreviated, time: .omitted)) at \(startTime)?", isPresented: $confirmCreate, titleVisibility: .visible) {
+                Button("Create appointment") { performSave() }
+            }
+            .alert("Couldn't save event", isPresented: Binding(get: { viewModel.loadError != nil }, set: { if !$0 { viewModel.loadError = nil } })) {
+                Button("OK") { viewModel.loadError = nil }
+            } message: { Text(viewModel.loadError ?? "") }
+            .presentationDragIndicator(.visible)
         }
     }
     
     // MARK: - Logic & Actions
     
     private var isSaveDisabled: Bool {
+        if isSaving { return true }
         if isBlockType {
-            return blockReason.isEmpty
+            return blockReason.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || (!isAllStaffBlock && selectedEmployeeId == nil) || (!isAllDay && CalendarLayout.minutes(endTime) <= CalendarLayout.minutes(startTime))
         } else {
             if isEditing {
                 return false
@@ -340,6 +409,7 @@ struct AppointmentDetailView: View {
     }
     
     private func performSave() {
+        guard !isSaveDisabled else { return }
         isSaving = true
         Task {
             var success = false
@@ -347,28 +417,24 @@ struct AppointmentDetailView: View {
                 if isBlockType {
                     // Updating blocked slot time/reason
                     // Fallback to true for UI editing demo if DB connection fails
-                    success = await viewModel.deleteBlockedSlot(blockedSlot!.id)
-                    if success {
-                        success = await viewModel.createBlockedSlot(
-                            employeeId: isAllStaffBlock ? nil : selectedEmployeeId,
-                            date: selectedDate,
-                            startTime: startTime,
-                            endTime: endTime,
-                            reason: blockReason
-                        )
+                    if let block = blockedSlot {
+                        success = await viewModel.updateBlockedSlot(block, employeeId: isAllStaffBlock ? nil : selectedEmployeeId, date: selectedDate, startTime: isBlockType && isAllDay ? "00:00" : startTime, endTime: isAllDay ? "23:59" : endTime, reason: blockReason)
                     }
                 } else {
                     // Update appointment status & notes
-                    success = await viewModel.updateAppointmentStatus(appointment!, status: apptStatus, notes: notes)
+                    if let appointment {
+                        success = await viewModel.saveAppointment(appointment, employeeId: selectedEmployeeId, date: selectedDate, startTime: isBlockType && isAllDay ? "00:00" : startTime, status: apptStatus, notes: notes, durationMinutes: totalDuration)
+                    }
                 }
             } else {
                 if isBlockType {
                     success = await viewModel.createBlockedSlot(
                         employeeId: isAllStaffBlock ? nil : selectedEmployeeId,
                         date: selectedDate,
-                        startTime: startTime,
-                        endTime: endTime,
-                        reason: blockReason
+                        startTime: isBlockType && isAllDay ? "00:00" : startTime,
+                        endTime: isAllDay ? "23:59" : endTime,
+                        reason: blockReason,
+                        requestId: creationRequestID
                     )
                 } else {
                     success = await viewModel.createAppointment(
@@ -376,8 +442,10 @@ struct AppointmentDetailView: View {
                         employeeId: selectedEmployeeId,
                         serviceIds: Array(selectedServiceIds),
                         date: selectedDate,
-                        startTime: startTime,
-                        notes: notes
+                        startTime: isBlockType && isAllDay ? "00:00" : startTime,
+                        notes: notes,
+                        durationMinutes: totalDuration,
+                        requestId: creationRequestID
                     )
                 }
             }
@@ -432,6 +500,7 @@ struct AppointmentDetailView: View {
             formatter.dateFormat = "HH:mm"
             startTime = formatter.string(from: block.startTime)
             endTime = formatter.string(from: block.endTime)
+            isAllDay = startTime == "00:00" && endTime == "23:59"
         } else {
             // New event defaults
             if let defDate = defaultDate {
@@ -460,6 +529,6 @@ struct AppointmentDetailView: View {
 extension Appointment {
     var customerNotes: String? {
         // Expose notes for form binding
-        return nil
+        return decodedCustomerNotes
     }
 }

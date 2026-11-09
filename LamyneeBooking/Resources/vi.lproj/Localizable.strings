@@ -4,6 +4,26 @@
 "tab.customers" = "Khách hàng";
 "tab.analytics" = "Phân tích";
 "tab.settings" = "Cài đặt";
+"Calendar" = "Lịch";
+"Inbox" = "Hộp thư";
+"Customers" = "Khách hàng";
+"Analytics" = "Phân tích";
+"Settings" = "Cài đặt";
+"Day" = "Ngày";
+"3-Day" = "3 ngày";
+"All" = "Tất cả";
+"AI Chats" = "Trò chuyện AI";
+"Automated" = "Tự động";
+"Profile" = "Hồ sơ";
+"Notifications" = "Thông báo";
+"Done" = "Xong";
+"Today" = "Hôm nay";
+"Booking confirmed" = "Đã xác nhận lịch hẹn";
+"Booking cancelled" = "Đã hủy lịch hẹn";
+"Booking notification" = "Thông báo lịch hẹn";
+"An appointment confirmation was sent to this customer." = "Đã gửi xác nhận lịch hẹn cho khách hàng này.";
+"An appointment cancellation was sent to this customer." = "Đã gửi thông báo hủy lịch hẹn cho khách hàng này.";
+"An automated booking notification was sent to this customer." = "Đã gửi thông báo lịch hẹn tự động cho khách hàng này.";
 
 /* Auth */
 "auth.welcome" = "Chào mừng trở lại";

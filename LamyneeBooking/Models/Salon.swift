@@ -15,6 +15,7 @@ struct Salon: Identifiable, Codable, Equatable {
     
     // Decoded configurations from opening_hours JSONB
     let openingHours: [String: OpeningPeriod]?
+    var specialHours: [SpecialHoursOverride]? = nil
     
     enum CodingKeys: String, CodingKey {
         case id
@@ -29,6 +30,7 @@ struct Salon: Identifiable, Codable, Equatable {
         case slug
         case googleReviewUrl = "google_review_url"
         case openingHours = "opening_hours"
+        case specialHours = "special_hours"
     }
 }
 
